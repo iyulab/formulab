@@ -2,6 +2,7 @@
 export { oee } from './oee.js';
 export { cpk } from './cpk.js';
 export { conformityDecision } from './conformityDecision.js';
+export { autocorrelation } from './autocorrelation.js';
 export { cycleTime } from './cycle.js';
 export { taktTime } from './takt.js';
 export { aql, AQL_LOT_SIZE_RANGES } from './aql.js';
@@ -127,4 +128,7 @@ export type {
   ConformityStatement,
   ConformityDecisionInput,
   ConformityDecisionResult,
+  // Autocorrelation types
+  AutocorrelationInput,
+  AutocorrelationResult,
 } from './types.js';

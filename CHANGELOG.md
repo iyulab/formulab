@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`autocorrelation()`** — the sample autocorrelation of readings taken in order, for lags 1…`maxLag` (default 1), with the
+  ±1.96/√n white-noise bound and the lags that exceed it. Control-chart limits assume independent readings; a lag-1
+  autocorrelation beyond the bound says they are not (a drifting series gives a large positive r₁, readings that alternate about
+  the mean a negative one). Before, a caller that wanted this check had to take it from a statistics engine or write the
+  estimator itself. Constant readings are refused as `degenerate_data` and too few readings as `insufficient_data`, like the other
+  quality functions.
+
 ## [0.78.0] - 2026-10-29
 
 ### Added

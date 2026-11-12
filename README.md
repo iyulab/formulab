@@ -13,7 +13,7 @@ A comprehensive collection of engineering formulas and calculations for manufact
 
 ## Features
 
-- **216 industrial calculations + 8 type guards** — OEE, Cpk, SPC control charts, Gage R&R, Weibull, metal weight, CNC machining, GD&T, pipe flow, CBM, NIOSH lifting, PMV/PPD, arc flash, battery SOH, GHG emissions, PID tuning, and more
+- **217 industrial calculations + 8 type guards** — OEE, Cpk, SPC control charts, Gage R&R, Weibull, metal weight, CNC machining, GD&T, pipe flow, CBM, NIOSH lifting, PMV/PPD, arc flash, battery SOH, GHG emissions, PID tuning, and more
 - **15 specialized domains** — Quality, Metal, Chemical, Electronics, Construction, Automotive, Logistics, Energy, Safety, Food, Utility, Battery, Environmental, Machining, Industrial Engineering
 - **Zero dependencies** — Lightweight and fast
 - **TypeScript first** — Full type definitions included
@@ -30,7 +30,7 @@ A comprehensive collection of engineering formulas and calculations for manufact
 
 | Domain | Functions | Golden Tests | Key References |
 |--------|-----------|-------------|----------------|
-| Quality | 24 | oee, cpk, controlChart, gageRR | ISO 22400-2, AIAG/ASTM E2587, JIPM, AIAG MSA, ISO 7870-3, ISO 7870-5 |
+| Quality | 25 | oee, cpk, controlChart, gageRR | ISO 22400-2, AIAG/ASTM E2587, JIPM, AIAG MSA, ISO 7870-3, ISO 7870-5 |
 | Metal | 35 | metalWeight, flangeSpec, pipeSpec, pressFit, spring, weldStrength, tolerance, welding | Machinery's Handbook, ASME B36.10/B16.5, ISO 286, AWS A5 series |
 | Logistics | 21 | cbm | Physical formula |
 | Safety | 14 | nioshLifting | NIOSH 94-110, ISO 7730, IEEE 1584, OSHA |
@@ -182,7 +182,7 @@ console.log(volume.totalCbm); // 0.96 m³
 
 ## Domains
 
-### Quality & Production (23 functions)
+### Quality & Production (24 functions)
 
 ```typescript
 import { oee, cpk, taktTime, dpmo, controlChart, movingAverageRangeChart, acceptanceControlChart, gageRR, weibull } from 'formulab/quality';
@@ -193,6 +193,7 @@ import { oee, cpk, taktTime, dpmo, controlChart, movingAverageRangeChart, accept
 | `oee()` | Overall Equipment Effectiveness |
 | `cpk()` | Process Capability Index |
 | `conformityDecision()` | Statement of conformity (pass / conditional pass / conditional fail / fail) for a measured value against a tolerance, with a guard band w = r·U from the expanded uncertainty, and the JCGM 106 conformance probability |
+| `autocorrelation()` | Sample autocorrelation of readings in time order (lags 1…maxLag) with the ±1.96/√n white-noise bound — the independence check behind control-chart limits |
 | `controlChart()` | SPC X-bar/R and X-bar/S charts |
 | `movingAverageRangeChart()` | SPC moving average / moving range chart for individual measurements (destructive testing, slow production rate) |
 | `acceptanceControlChart()` | Acceptance control chart — APL/RPL/ACL and required sample size from spec limits and risk parameters |

@@ -80,6 +80,7 @@ fields" rule; an execution-based NaN audit must allowlist it.
 | `gageRR()` | `throw` | Empty or ragged measurements; a tolerance given and ≤ 0 (read as «no tolerance» before 0.59.0); Average-Range: a study outside the AIAG constant tables (2–3 trials, 2–3 operators, 2–10 parts — it used the 3/3/10 constants silently before 0.58.0); `method: 'anova'`: fewer than 2 parts, 2 operators, or 2 trials |
 | `cmk()` | `throw` | fewer than 2 measurements; a measurement not finite; neither usl nor lsl given (`missing_option`); usl ≤ lsl. One limit only → cmk is that side's index and cm is null. Identical measurements (σ = 0) → cm/cmk/isCapable null |
 | `weibull()` | `throw` | < 2 failure times, a failure time ≤ 0, all failure times identical, missionTime < 0 |
+| `autocorrelation()` | `throw` | a reading not finite; maxLag not an integer ≥ 1; fewer than maxLag + 2 readings (`insufficient_data`); all readings identical (`degenerate_data`) |
 | `paretoAnalysis()` | `throw` | Empty items, an item value < 0 |
 
 ### Metal (33 functions)

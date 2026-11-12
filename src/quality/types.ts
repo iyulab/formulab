@@ -619,3 +619,21 @@ export interface ConformityDecisionResult {
   /** P(measurand within the tolerance | measured), normal PDF, no prior knowledge of the item (JCGM 106 §7). 1 − this is the risk that an accepted item is out of tolerance. */
   conformanceProbability: number;
 }
+
+export interface AutocorrelationInput {
+  /** Readings in the order they were taken — the order is the data. */
+  values: number[];
+  /** Highest lag to compute: an integer of at least 1, with at least maxLag + 2 readings. Default 1. */
+  maxLag?: number;
+}
+
+export interface AutocorrelationResult {
+  /** r₀ … r_maxLag — index k is the lag-k sample autocorrelation; r₀ is 1. */
+  acf: number[];
+  /** 1.96 / √n — the approximate 95 % bound of each rₖ (k ≥ 1) for independent readings. */
+  whiteNoiseBound: number;
+  /** The lags k ≥ 1 whose |rₖ| exceeds the bound (empty when none does). */
+  significantLags: number[];
+  /** Number of readings. */
+  n: number;
+}
