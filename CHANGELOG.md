@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.79.0] - 2026-11-12
+
 ### Added
 
 - **`autocorrelation()`** — the sample autocorrelation of readings taken in order, for lags 1…`maxLag` (default 1), with the
