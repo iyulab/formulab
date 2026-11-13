@@ -106,6 +106,7 @@ export type {
   CmkResult,
   // Weibull types
   WeibullInput,
+  WeibullMethod,
   WeibullResult,
   // Pareto types
   ParetoItem,

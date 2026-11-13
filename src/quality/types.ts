@@ -480,18 +480,27 @@ export interface CmkResult {
  */
 export interface WeibullInput {
   failureTimes: number[];
+  /** Units removed or still running without having failed, each with the time it reached (right-censored). Given, the default method is 'mle'. */
+  suspensions?: number[];
+  /** Estimator: 'rry' median-rank regression of Y on X (the default without suspensions), 'rrx' of X on Y, 'mle' maximum likelihood. */
+  method?: WeibullMethod;
   missionTime?: number;       // for reliability prediction
 }
+
+export type WeibullMethod = 'rry' | 'rrx' | 'mle';
 
 export interface WeibullResult {
   beta: number;               // Shape parameter
   eta: number;                // Scale parameter (characteristic life)
   mttf: number;               // Mean Time To Failure
-  r2: number;                 // Regression R²
+  r2: number;                 // How well the fitted line follows the probability plot (R²; for 'mle', floored at 0)
   reliability: number | null; // R(missionTime)
   b10Life: number;            // 10% failure life
   b50Life: number;            // Median life
   failureMode: 'infant' | 'random' | 'wearout';
+  method: WeibullMethod;      // The estimator that produced beta and eta
+  failureCount: number;       // Failures used
+  suspensionCount: number;    // Suspensions used
 }
 
 /**

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`weibull()` takes `suspensions` and a `method`.** `suspensions` are the units removed or still running without having failed,
+  each with the time it reached; before, a caller with a fleet still in service could only drop those units, which biases the
+  life estimate short. `method` picks the estimator: `rry` (median-rank regression of Y on X — what `weibull()` always did, and
+  still the default without suspensions), `rrx` (X on Y, the form usually preferred for small samples of failures only) and `mle`
+  (maximum likelihood, the default when suspensions are given). The rank methods order failures and suspensions together and use
+  Johnson's adjusted ranks, which are exactly 1, 2, 3, … when nothing is suspended, so an existing call returns the same numbers.
+  The maximum-likelihood fit of Lawless's 23 ball bearings reproduces the published shape 2.102 and scale 81.88. The result gains
+  `method`, `failureCount` and `suspensionCount`; for `mle`, `r2` is how well the fitted line follows the probability plot
+  (floored at 0 — maximum likelihood does not minimise those residuals). New refusals: a suspension time ≤ 0
+  (`parameter_out_of_range`), an unknown `method` (`unknown_option`), and failure times so close together that the likelihood
+  has no maximum within the shapes searched (`degenerate_data`, `mle` only).
+
 ## [0.79.0] - 2026-11-12
 
 ### Added
