@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`freightClass()` uses the 13-tier NMFC density scale in force since 2025-07-19 (breaking).** The table was the 18-tier
+  density guideline that preceded it. The classes **77.5, 110, 150, 200 and 500 no longer exist**, and the tiers moved:
+  50 (≥ 50) · 55 (35 to < 50) · 60 (30 to < 35) · 65 (22.5 to < 30) · 70 (15 to < 22.5) · 85 (12 to < 15) · 92.5 (10 to < 12) ·
+  100 (8 to < 10) · 125 (6 to < 8) · 175 (4 to < 6) · 250 (2 to < 4) · 300 (1 to < 2) · 400 (< 1), in lb per cubic foot, lower
+  bound included. 8.75 lb/cu ft is now class 100 (was 110), 14 lb/cu ft class 85 (was 77.5), and the lowest densities are class
+  400 (was 500). A caller that switches on the class number or lists the possible classes must drop the retired ones. The scale
+  covers commodities classified by density alone; a commodity with its own handling, stowability or liability characteristics can
+  carry another class. The boundaries match the tables two carriers publish for the July 2025 scale; the NMFTA docket text was
+  not available to read, and no source states a rounding rule for a density exactly on a boundary.
+
 ### Added
 
 - **`weibull()` takes `suspensions` and a `method`.** `suspensions` are the units removed or still running without having failed,

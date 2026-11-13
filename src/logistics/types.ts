@@ -300,7 +300,7 @@ export interface FreightClassInput {
 
 export interface FreightClassResult {
   density: number;            // lbs per cubic foot
-  freightClass: number;       // NMFC class (50-500)
+  freightClass: number;       // NMFC class from the 13-tier density scale (50-400)
   className: string;          // Descriptive name
   volumeCuFt: number;         // Volume in cubic feet
 }

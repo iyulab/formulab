@@ -44,7 +44,7 @@ describe('freightClass', () => {
       expect(result.freightClass).toBe(100);
     });
 
-    it('should return class 500 for very low density', () => {
+    it('should return class 400 for very low density', () => {
       const result = freightClass({
         weight: 5,
         length: 48,
@@ -53,7 +53,48 @@ describe('freightClass', () => {
       });
 
       // Density = 5 / 64 = 0.078 lbs/cu ft
-      expect(result.freightClass).toBe(500);
+      expect(result.freightClass).toBe(400);
+    });
+  });
+
+  describe('density scale of NMFTA Docket 2025-1 (13 tiers, in force since 2025-07-19)', () => {
+    // A 12 x 12 x 12 in box is exactly 1 cu ft, so the weight in lbs is the density.
+    const classAt = (density: number): number =>
+      freightClass({ weight: density, length: 12, width: 12, height: 12 }).freightClass;
+
+    it('puts each tier boundary in the higher-density class (lower bound inclusive, upper bound exclusive)', () => {
+      const boundaries: Array<[number, number]> = [
+        [50, 50], [35, 55], [30, 60], [22.5, 65], [15, 70], [12, 85], [10, 92.5],
+        [8, 100], [6, 125], [4, 175], [2, 250], [1, 300],
+      ];
+      for (const [density, expectedClass] of boundaries) {
+        expect(classAt(density), `density ${density}`).toBe(expectedClass);
+      }
+    });
+
+    it('puts a density just below each boundary in the next class up', () => {
+      const justBelow: Array<[number, number]> = [
+        [49.99, 55], [34.99, 60], [29.99, 65], [22.49, 70], [14.99, 85], [11.99, 92.5],
+        [9.99, 100], [7.99, 125], [5.99, 175], [3.99, 250], [1.99, 300], [0.99, 400],
+      ];
+      for (const [density, expectedClass] of justBelow) {
+        expect(classAt(density), `density ${density}`).toBe(expectedClass);
+      }
+    });
+
+    it('never returns a class the scale retired (77.5, 110, 150, 200, 500)', () => {
+      const retired = new Set([77.5, 110, 150, 200, 500]);
+      for (let density = 0.05; density < 120; density += 0.05) {
+        expect(retired.has(classAt(density)), `density ${density.toFixed(2)}`).toBe(false);
+      }
+    });
+
+    it('classifies 8.75 lb/cu ft as class 100 (the old 18-tier table said 110)', () => {
+      expect(classAt(8.75)).toBe(100);
+    });
+
+    it('classifies 14 lb/cu ft as class 85 (the old 18-tier table said 77.5)', () => {
+      expect(classAt(14)).toBe(85);
     });
   });
 

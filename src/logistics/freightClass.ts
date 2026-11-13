@@ -3,8 +3,19 @@ import type { FreightClassInput, FreightClassResult } from './types.js';
 import { inputRangeError } from '../errors.js';
 
 /**
- * NMFC Freight Class lookup based on density (simplified)
- * Lower density = higher class = higher shipping cost
+ * NMFC freight class by density — the 13-tier density scale in force since 2025-07-19
+ * (NMFTA Docket 2025-1). Each tier is `minDensity <= density < maxDensity` in lb/cu ft.
+ * Lower density = higher class = higher shipping cost.
+ *
+ * The scale replaced the 18-tier guideline (classes 77.5, 110, 150, 200 and 500 no longer exist).
+ * It applies to commodities classified by density alone; a commodity with its own handling,
+ * stowability or liability characteristics can carry a different class.
+ *
+ * Verification: the tier boundaries match the density-to-class tables that two carriers
+ * (Estes, Freightquote) publish for the July 2025 scale. The NMFTA docket text itself is behind
+ * the NMFTA's subscription service and was not read, and no source states a rounding rule for
+ * densities that fall exactly on a boundary (here the lower bound belongs to the tier).
+ * The class names are illustrative commodities that ride with the class number.
  */
 const FREIGHT_CLASS_TABLE: Array<{ minDensity: number; maxDensity: number; freightClass: number; className: string }> = [
   { minDensity: 50, maxDensity: Infinity, freightClass: 50, className: 'Clean Freight' },
@@ -12,19 +23,14 @@ const FREIGHT_CLASS_TABLE: Array<{ minDensity: number; maxDensity: number; freig
   { minDensity: 30, maxDensity: 35, freightClass: 60, className: 'Car Accessories' },
   { minDensity: 22.5, maxDensity: 30, freightClass: 65, className: 'Car Parts' },
   { minDensity: 15, maxDensity: 22.5, freightClass: 70, className: 'Food Items' },
-  { minDensity: 13.5, maxDensity: 15, freightClass: 77.5, className: 'Tires, Bathroom Fixtures' },
-  { minDensity: 12, maxDensity: 13.5, freightClass: 85, className: 'Crated Machinery' },
-  { minDensity: 10.5, maxDensity: 12, freightClass: 92.5, className: 'Computers, Monitors' },
-  { minDensity: 9, maxDensity: 10.5, freightClass: 100, className: 'Boat Covers, Car Covers' },
-  { minDensity: 8, maxDensity: 9, freightClass: 110, className: 'Cabinets, Framed Art' },
-  { minDensity: 7, maxDensity: 8, freightClass: 125, className: 'Small Appliances' },
-  { minDensity: 6, maxDensity: 7, freightClass: 150, className: 'Auto Sheet Metal' },
-  { minDensity: 5, maxDensity: 6, freightClass: 175, className: 'Clothing, Couches' },
-  { minDensity: 4, maxDensity: 5, freightClass: 200, className: 'Auto Sheet Metal Parts' },
-  { minDensity: 3, maxDensity: 4, freightClass: 250, className: 'Bamboo Furniture' },
-  { minDensity: 2, maxDensity: 3, freightClass: 300, className: 'Wood Cabinets' },
-  { minDensity: 1, maxDensity: 2, freightClass: 400, className: 'Deer Antlers' },
-  { minDensity: 0, maxDensity: 1, freightClass: 500, className: 'Ping Pong Balls, Styrofoam' },
+  { minDensity: 12, maxDensity: 15, freightClass: 85, className: 'Crated Machinery' },
+  { minDensity: 10, maxDensity: 12, freightClass: 92.5, className: 'Computers, Monitors' },
+  { minDensity: 8, maxDensity: 10, freightClass: 100, className: 'Boat Covers, Car Covers' },
+  { minDensity: 6, maxDensity: 8, freightClass: 125, className: 'Small Appliances' },
+  { minDensity: 4, maxDensity: 6, freightClass: 175, className: 'Clothing, Couches' },
+  { minDensity: 2, maxDensity: 4, freightClass: 250, className: 'Bamboo Furniture' },
+  { minDensity: 1, maxDensity: 2, freightClass: 300, className: 'Wood Cabinets' },
+  { minDensity: 0, maxDensity: 1, freightClass: 400, className: 'Deer Antlers' },
 ];
 
 /**
@@ -32,6 +38,8 @@ const FREIGHT_CLASS_TABLE: Array<{ minDensity: number; maxDensity: number; freig
  *
  * Freight class is determined by the density of the shipment (weight per cubic foot).
  * Lower density items have higher freight classes and generally cost more to ship.
+ * Uses the 13-tier density scale (classes 50 to 400) in force since 2025-07-19; a commodity
+ * with special handling, stowability or liability characteristics can carry a different class.
  *
  * @param input - Package weight and dimensions in imperial units
  * @returns Freight class determination results
@@ -69,8 +77,8 @@ export function freightClass(input: FreightClassInput): FreightClassResult {
   const density = weight / volumeCuFt;
 
   // Find freight class based on density
-  let fc = 500;
-  let className = 'Ping Pong Balls, Styrofoam';
+  let fc = 400;
+  let className = 'Deer Antlers';
 
   for (const entry of FREIGHT_CLASS_TABLE) {
     if (density >= entry.minDensity && density < entry.maxDensity) {
