@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.80.0] - 2026-11-14
+
 ### Changed
 
 - **`freightClass()` uses the 13-tier NMFC density scale in force since 2025-07-19 (breaking).** The table was the 18-tier
