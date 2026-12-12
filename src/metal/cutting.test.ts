@@ -202,3 +202,16 @@ describe('cutting refusals carry their facts', () => {
     })).toThrow(expect.objectContaining({ code: 'parameter_out_of_range', parameter: 'feedPerRev', exclusive_min: 0, got: 0 }));
   });
 });
+
+describe('cutting — milling engagement', () => {
+  const mill = { operation: 'milling' as const, cuttingSpeed: 300, toolDiameter: 20, feedPerTooth: 0.1, numberOfTeeth: 4, depthOfCut: 5 };
+
+  it('refuses a width of cut wider than the cutter, naming the diameter as its bound', () => {
+    expect(() => cutting({ ...mill, widthOfCut: 50 }))
+      .toThrow(expect.objectContaining({ code: 'parameter_out_of_range', parameter: 'widthOfCut', max: 20, got: 50 }));
+  });
+
+  it('accepts a full-width slot (width of cut = diameter)', () => {
+    expect(cutting({ ...mill, widthOfCut: 20 }).mrr).toBeGreaterThan(0);
+  });
+});

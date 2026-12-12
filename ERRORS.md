@@ -96,7 +96,7 @@ fields" rule; an execution-based NaN audit must allowlist it.
 | `pressTonnage()` | `throw` | thickness, dieOpening, strengths, safetyFactor, frictionCoefficient, dieRadius ≤ 0; blankHolderPressure/blankDiameter < 0; drawRatio given and ≤ 0; blanking/bending/drawing without its positive perimeter/bendLength/punchDiameter (combined: < 0); blank diameter ≤ punch diameter; combined without operations |
 | `bearing()` | `throw` | dynamicLoadRating ≤ 0, equivalentLoad ≤ 0, rpm ≤ 0 |
 | `bolt()` | `throw` | diameter/pitch/kFactor/tensileStrength ≤ 0; torque ≤ 0 (torqueToPreload) or preload ≤ 0 (preloadToTorque) |
-| `cutting()` | `throw` | cuttingSpeed or toolDiameter ≤ 0; a feed/depth/width/teeth field the operation reads given and ≤ 0 |
+| `cutting()` | `throw` | cuttingSpeed or toolDiameter ≤ 0; a feed/depth/width/teeth field the operation reads given and ≤ 0; milling widthOfCut > toolDiameter (`max: toolDiameter`) |
 | `cuttingStock()` | `throw` | stockLength ≤ 0, kerf < 0, empty pieces, piece length ≤ 0, a piece quantity that is not a whole number > 0 (0 and negatives were dropped and 2.5 cut as 3 before 0.58.0), piece length > stockLength |
 | `gear()` | `throw` | fromModule: module or teethGear1 missing or ≤ 0, a given teethGear2 ≤ 0; fromPitchDiameter: pitchDiameter or numberOfTeeth missing or ≤ 0; any tooth count ≤ 2.5 (no root circle) |
 | `hardness()` | `safe` | Out-of-range value clamps to the boundary table row, disclosed via `outOfTableRange: true` |

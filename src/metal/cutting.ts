@@ -11,7 +11,8 @@ import { inputRangeError } from '../errors.js';
  *
  * @throws RangeError if cuttingSpeed or toolDiameter is not greater than 0, or a field the operation
  *   reads is provided but not greater than 0 — turning: feedPerRev, depthOfCut; milling: feedPerTooth,
- *   numberOfTeeth, depthOfCut, widthOfCut; drilling: feedPerRev. Fields the operation does not read are
+ *   numberOfTeeth, depthOfCut, widthOfCut; drilling: feedPerRev; or, milling, widthOfCut exceeds
+ *   toolDiameter (`max: toolDiameter`). Fields the operation does not read are
  *   ignored; an omitted feed or depth still yields a 0 feed rate / MRR (spindle speed only).
  */
 export function cutting(input: CuttingInput): CuttingResult {
@@ -40,6 +41,14 @@ export function cutting(input: CuttingInput): CuttingResult {
         code: 'parameter_out_of_range', parameter: field, exclusive_min: 0, got: value as number,
       });
     }
+  }
+
+  // A milling cutter engages at most its own diameter radially (a full-width slot): a wider cut is
+  // more than one pass, and the MRR of one pass at that width is not a rate the cutter can reach.
+  if (operation === 'milling' && input.widthOfCut !== undefined && input.widthOfCut > toolDiameter) {
+    throw inputRangeError('widthOfCut must not exceed toolDiameter (a full-width slot)', {
+      code: 'parameter_out_of_range', parameter: 'widthOfCut', max: toolDiameter, got: input.widthOfCut,
+    });
   }
 
   // RPM = 1000 x Vc / (pi x D)
