@@ -34,6 +34,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `nutrition()` (`ingredients` weighing 0 g in total), `abcAnalysis()` (`items` with no annual value) and `weightedScore()`
   (`weights` all 0) use it. A caller that translates codes needs a sentence for it.
 
+### Fixed
+
+- **`kFactorReverseRange()` refused valid measurements near K = 0 and K = 1, and every sharp bend.** It ran the validated
+  `kFactorReverse()` at each corner of the measurement uncertainty, so a flat length just inside the bend's range was refused
+  when a corner implied a K just past 0 or 1, and `insideRadius: 0` was refused because a corner measured it at −0.02 mm. The
+  refusal also stated the bounds of the perturbed input, not of the one entered. Now the nominal measurement alone is
+  validated; the corners use the same algebra without the domain check, so a band edge may fall slightly outside [0, 1] where
+  the measurement cannot resolve K more finely.
+
 ## [0.80.0] - 2026-11-14
 
 ### Changed

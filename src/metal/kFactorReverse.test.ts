@@ -271,6 +271,36 @@ describe('kFactorReverse', () => {
         expect(r.kFactor).toBeLessThanOrEqual(r.kFactorMax);
       }
     });
+
+    // T 2, R 3, 90°, legs 40 + 40: K = 0 and K = 1 give flat lengths 74.712 and 77.854 mm.
+    const edge = { thickness: 2, bendAngle: 90, insideRadius: 3, legA: 40, legB: 40 };
+
+    it('accepts a flat length just inside the bend\'s range, even when the uncertainty band reaches past K = 0 or 1', () => {
+      for (const measuredFlatLength of [74.72, 74.75, 77.8, 77.84]) {
+        const r = kFactorReverseRange({ ...edge, measuredFlatLength });
+        expect(r.kFactor).toBeGreaterThanOrEqual(0);
+        expect(r.kFactor).toBeLessThanOrEqual(1);
+        expect(r.kFactorMin).toBeLessThanOrEqual(r.kFactor);
+        expect(r.kFactor).toBeLessThanOrEqual(r.kFactorMax);
+      }
+    });
+
+    it('refuses a flat length outside the bend\'s range with the bounds of the inputs as entered', () => {
+      let caught: unknown;
+      try { kFactorReverseRange({ ...edge, measuredFlatLength: 74.7 }); } catch (e) { caught = e; }
+      expect(caught).toMatchObject({
+        code: 'parameter_out_of_range', parameter: 'measuredFlatLength', got: 74.7,
+        min: expect.closeTo(74.712, 3), max: expect.closeTo(77.854, 3),
+      });
+    });
+
+    it('bands a sharp bend (inside radius 0), whose radius cannot be measured below zero', () => {
+      // Flat length at K = 0.4: 80 − 2·2·tan 45° + (π/2)·0.8.
+      const r = kFactorReverseRange({ thickness: 2, bendAngle: 90, insideRadius: 0, legA: 40, legB: 40, measuredFlatLength: 76 + (Math.PI / 2) * 0.8 });
+      expect(r.kFactor).toBeCloseTo(0.4, 6);
+      expect(r.kFactorMin).toBeLessThan(0.4);
+      expect(r.kFactorMax).toBeGreaterThan(0.4);
+    });
   });
 
   describe('steel channel scenario', () => {

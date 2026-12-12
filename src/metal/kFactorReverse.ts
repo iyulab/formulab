@@ -54,23 +54,8 @@ export function kFactorReverse(input: KFactorReverseInput): KFactorReverseResult
   // Convert bend angle to radians
   const bendAngleRad = (bendAngle * Math.PI) / 180;
 
-  // Calculate bend deduction from measured data
-  // For L-shape: measuredFlatLength = legA + legB - BD
-  // => BD = legA + legB - measuredFlatLength
-  const bd = legA + legB - measuredFlatLength;
-
-  // Calculate Outside Setback (OSSB)
-  const halfAngleRad = bendAngleRad / 2;
-  const ossb = (insideRadius + thickness) * Math.tan(halfAngleRad);
-
-  // Calculate Bend Allowance from BD and OSSB
-  // BD = 2 x OSSB - BA => BA = 2 x OSSB - BD
-  const ba = 2 * ossb - bd;
-
-  // Solve for K-factor from BA formula
-  // BA = angleRad x (insideRadius + K x thickness)
-  // => K = (BA / angleRad - insideRadius) / thickness
-  const kFactor = (ba / bendAngleRad - insideRadius) / thickness;
+  const ossb = (insideRadius + thickness) * Math.tan(bendAngleRad / 2);
+  const kFactor = impliedKFactor(input);
   if (!(kFactor >= 0 && kFactor <= 1)) {
     // The flat length grows with K (flat = legA + legB − 2·OSSB + BA), so K = 0 and K = 1 bound the
     // lengths this bend can produce — stated in the input's own unit, not as the K-factor the caller
@@ -85,6 +70,21 @@ export function kFactorReverse(input: KFactorReverseInput): KFactorReverseResult
   return {
     kFactor,
   };
+}
+
+/**
+ * The K-factor the measurements imply, by the steps in `kFactorReverse`'s doc comment, with no
+ * validation: BD = legA + legB − flat, OSSB = (R + T)·tan(θ/2), BA = 2·OSSB − BD,
+ * K = (BA / θ − R) / T. `kFactorReverseRange` evaluates it at the corners of the measurement
+ * uncertainty, where a perturbed input may sit just outside the domain a caller may enter.
+ */
+function impliedKFactor(input: KFactorReverseInput): number {
+  const { thickness, bendAngle, insideRadius, measuredFlatLength, legA, legB } = input;
+  const bendAngleRad = (bendAngle * Math.PI) / 180;
+  const bd = legA + legB - measuredFlatLength;
+  const ossb = (insideRadius + thickness) * Math.tan(bendAngleRad / 2);
+  const ba = 2 * ossb - bd;
+  return (ba / bendAngleRad - insideRadius) / thickness;
 }
 
 /**
@@ -115,6 +115,12 @@ export function kFactorReverseRange(
 ): KFactorReverseRangeResult {
   requireFinite('kFactorReverseRange', input);
   requireFinite('kFactorReverseRange', { measurementUncertaintyMm });
+  // The nominal measurement is validated (and refused with the bounds of the inputs as entered);
+  // the corners are not. A flat length just inside the bend's range has corners whose K lies just
+  // past 0 or 1, and a sharp bend (insideRadius 0) has a corner at −0.02 mm: validating those
+  // refused a valid measurement and reported the bounds of a perturbed input. The band's edges
+  // may therefore fall slightly outside [0, 1] — the measurement cannot resolve K more finely there.
+  kFactorReverse(input);
   const { value, min, max } = propagate(
     input,
     {
@@ -123,8 +129,8 @@ export function kFactorReverseRange(
       legB: measurementUncertaintyMm,
       insideRadius: measurementUncertaintyMm,
     },
-    kFactorReverse,
-    (result) => result.kFactor,
+    impliedKFactor,
+    (k) => k,
   );
   return { kFactor: value, kFactorMin: min, kFactorMax: max };
 }
