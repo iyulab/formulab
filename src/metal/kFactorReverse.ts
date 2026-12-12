@@ -108,6 +108,11 @@ function impliedKFactor(input: KFactorReverseInput): number {
  *   not of this formula. Pass a different value for a different
  *   instrument (a dial or vernier caliper is typically +/-0.03 mm or
  *   looser).
+ * @returns The K-factor of the measurement as entered (always in [0, 1]) and the band its
+ *   uncertainty spans. A band edge may lie slightly outside [0, 1] when the measurement sits near a
+ *   bound of the bend's range: the measurement cannot resolve K more finely there.
+ * @throws RangeError as `kFactorReverse`, for the measurement as entered — the uncertainty corners are
+ *   not validated, so a flat length inside the bend's range and an `insideRadius` of 0 are accepted.
  */
 export function kFactorReverseRange(
   input: KFactorReverseInput,

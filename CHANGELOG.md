@@ -28,15 +28,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Messages are unchanged. A caller that matched on the message keeps working; one that read `error.code` now gets a code where
   it got `undefined`.
 
+- **`cutting()` refuses a milling width of cut wider than the cutter** (`parameter_out_of_range`, `parameter: 'widthOfCut'`,
+  `max: toolDiameter`). A cutter engages at most its own diameter radially; a 50 mm cut with a 20 mm cutter returned the MRR of
+  a single pass at 50 mm, a rate the cutter cannot reach. A full-width slot (width = diameter) is accepted.
+  A caller that passed a wider cut splits it into passes of at most the cutter's diameter.
+
 ### Added
 
 - **Refusal code `zero_total`**: every entry of a list comes to zero, leaving nothing to divide by — `parameter` is the list.
   `nutrition()` (`ingredients` weighing 0 g in total), `abcAnalysis()` (`items` with no annual value) and `weightedScore()`
   (`weights` all 0) use it. A caller that translates codes needs a sentence for it.
-
-- **`cutting()` refuses a milling width of cut wider than the cutter** (`parameter_out_of_range`, `parameter: 'widthOfCut'`,
-  `max: toolDiameter`). A cutter engages at most its own diameter radially; a 50 mm cut with a 20 mm cutter returned the MRR of
-  a single pass at 50 mm, a rate the cutter cannot reach. A full-width slot (width = diameter) is accepted.
 
 ### Fixed
 

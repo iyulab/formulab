@@ -286,6 +286,7 @@ describe('kFactorReverse', () => {
     });
 
     it('refuses a flat length outside the bend\'s range with the bounds of the inputs as entered', () => {
+      expect(() => kFactorReverseRange({ ...edge, measuredFlatLength: 74.7 })).toThrow(RangeError);
       let caught: unknown;
       try { kFactorReverseRange({ ...edge, measuredFlatLength: 74.7 }); } catch (e) { caught = e; }
       expect(caught).toMatchObject({
