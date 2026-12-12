@@ -142,7 +142,10 @@ export function reliefValve(input: ReliefValveInput): ReliefValveResult {
     // With no differential the liquid does not flow through any orifice. An area of 0 selected the
     // smallest orifice as adequate — the most dangerous answer a sizing function can give.
     if (!(dp > 0)) {
-      throw new RangeError('relieving pressure must exceed the back pressure for a liquid relief (no differential to drive the flow)');
+      // dp > 0 ⇔ backPressure < the relieving pressure in gauge terms (set pressure plus overpressure).
+      throw inputRangeError('relieving pressure must exceed the back pressure for a liquid relief (no differential to drive the flow)', {
+        code: 'parameter_out_of_range', parameter: 'backPressure', exclusive_max: P1 - patm, got: backPressure,
+      });
     }
     const QLpm = (requiredCapacity / (G * 999)) * 1000 / 60; // kg/h → L/min
     requiredArea = ((11.78 * QLpm) / (Kd * Kw * Kc * Kv)) * Math.sqrt(G / dp);

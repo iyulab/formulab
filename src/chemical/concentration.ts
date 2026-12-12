@@ -81,7 +81,10 @@ export function concentration(input: ConcentrationInput): ConcentrationResult {
   // A solution cannot hold more solute than its own mass (100 wt% = 10⁶ ppm); a molarity that
   // implies it describes a density or molecular weight that does not belong to this solution.
   if (wtPercent > 100) {
-    throw new RangeError(`value describes ${roundTo(wtPercent, 2)} wt% solute — a solution holds at most 100 wt% (10⁶ ppm)`);
+    // Every unit is proportional to wt% here, so 100 wt% bounds the value in the unit given.
+    throw inputRangeError(`value describes ${roundTo(wtPercent, 2)} wt% solute — a solution holds at most 100 wt% (10⁶ ppm)`, {
+      code: 'parameter_out_of_range', parameter: 'value', max: (value * 100) / wtPercent, got: value,
+    });
   }
 
   return { molPerL, wtPercent, ppm };

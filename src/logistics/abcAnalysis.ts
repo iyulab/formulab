@@ -50,7 +50,7 @@ export function abcAnalysis(input: AbcInput): AbcResult {
     throw inputRangeError('items must not be empty', { code: 'empty_input', parameter: 'items' });
   }
   if (!(totalValue > 0)) {
-    throw new RangeError('the items have no annual value to classify (every usage × unitCost is 0)');
+    throw inputRangeError('the items have no annual value to classify (every usage × unitCost is 0)', { code: 'zero_total', parameter: 'items' });
   }
 
   // Sort by annual value descending

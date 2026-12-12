@@ -41,7 +41,9 @@ export type InputErrorCode =
   /** A list with no variation where the method needs some (identical failure times, constant x). */
   | 'degenerate_data'
   /** Lengths and angles that describe no shape (a triangle whose sides cannot meet). */
-  | 'invalid_geometry';
+  | 'invalid_geometry'
+  /** Every entry of a list comes to zero (weights, amounts, values), leaving nothing to divide by — `parameter` is the list. */
+  | 'zero_total';
 
 /** The facts behind a refusal. Bounds are closed (`min`/`max`) or open (`exclusive_min`/`exclusive_max`). */
 export interface InputErrorDetail {

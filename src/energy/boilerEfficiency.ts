@@ -75,7 +75,11 @@ export function boilerEfficiency(input: BoilerEfficiencyInput): BoilerEfficiency
   }
   // The steam cannot carry more heat than the fuel supplied — that would be an efficiency above 100 %.
   if (heatOutput > heatInput) {
-    throw new RangeError('the steam output carries more heat than the fuel supplies (efficiency above 100 %)');
+    // heatOutput ≤ heatInput ⇔ steamOutput ≤ fuel heat ÷ the enthalpy each kilogram of steam takes up.
+    throw inputRangeError('the steam output carries more heat than the fuel supplies (efficiency above 100 %)', {
+      code: 'parameter_out_of_range', parameter: 'steamOutput',
+      max: (fuelRate * fuelHeatValue) / (steamEnthalpy - feedwaterEnthalpy), got: steamOutput,
+    });
   }
   const heatLoss = heatInput - heatOutput;
   const efficiency = (heatOutput / heatInput) * 100;

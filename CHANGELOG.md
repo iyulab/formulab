@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Every refusal now carries a `code`.** Fourteen guards still threw a bare `RangeError` (or, in `minBendRadiusDin6935()`,
+  a plain `Error`) because the condition is on a value computed inside the function. They now name the input the caller can
+  change and state the bound that value puts on it, in that input's own unit — never the computed value, which the caller did
+  not enter:
+  - `kFactorReverse()`: `measuredFlatLength` outside the lengths K = 0 and K = 1 produce (`min`, `max`).
+  - `springback()`: `bendRadius` at or above 0.5·E·T/Y, where the bend stays elastic (`exclusive_max`).
+  - `pressTonnage()` drawing with the blank derived from `drawRatio`: `drawRatio` must stay below 1 (`exclusive_max: 1`).
+  - `reliefValve()` liquid: `backPressure` must stay below the relieving gauge pressure (`exclusive_max`).
+  - `boilerEfficiency()`: `steamOutput` above what the fuel heat can raise (`max`).
+  - `concentration()`: `value` above 100 wt% in the unit given (`max`).
+  - `minBendRadiusDin6935()`: `thickness` ≤ 0 (`exclusive_min: 0`) or not finite (`value_not_finite`); this one was a plain
+    `Error` and is now a `RangeError` like every other refusal.
+  - `expiry()` (`expiryDate` before `productionDate`), `sineBarHeight()` (`roundToBlock` rounding past the bar),
+    `stabilityStudy()` (`storageTemp` the extrapolation cannot reach): `parameter_out_of_range` naming the input.
+  - `flatPattern()`: flanges shorter than the bend deductions are `invalid_geometry`.
+
+  Messages are unchanged. A caller that matched on the message keeps working; one that read `error.code` now gets a code where
+  it got `undefined`.
+
+### Added
+
+- **Refusal code `zero_total`**: every entry of a list comes to zero, leaving nothing to divide by — `parameter` is the list.
+  `nutrition()` (`ingredients` weighing 0 g in total), `abcAnalysis()` (`items` with no annual value) and `weightedScore()`
+  (`weights` all 0) use it. A caller that translates codes needs a sentence for it.
+
 ## [0.80.0] - 2026-11-14
 
 ### Changed

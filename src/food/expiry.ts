@@ -58,7 +58,7 @@ export function expiry(input: ExpiryInput): ExpiryResult {
     const totalShelfLife = daysBetween(productionDate, expiryDate);
     // An expiry before production is a contradiction, not a product that is 100 % used up.
     if (totalShelfLife < 0) {
-      throw new RangeError('expiryDate must not be before productionDate');
+      throw inputRangeError('expiryDate must not be before productionDate', { code: 'parameter_out_of_range', parameter: 'expiryDate' });
     }
     const remaining = daysBetween(today, expiryDate);
     const isExpired = remaining < 0;

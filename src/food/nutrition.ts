@@ -77,7 +77,7 @@ export function nutrition(input: NutritionInput): NutritionResult {
   // Per serving = recipe total × (servingSize / totalWeight). A recipe with no weight has no
   // serving to take — an all-zero label would read as «0 kcal».
   if (!(totalRecipeWeightG > 0)) {
-    throw new RangeError('ingredients must have a total amount greater than 0');
+    throw inputRangeError('ingredients must have a total amount greater than 0', { code: 'zero_total', parameter: 'ingredients' });
   }
   const servingFactor = servingSize / totalRecipeWeightG;
 

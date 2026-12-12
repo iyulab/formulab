@@ -80,7 +80,7 @@ export function flatPattern(input: FlatPatternInput): FlatPatternResult {
   }
 
   if (!(flatLength > 0)) {
-    throw new RangeError('flatLength must be greater than 0: the flanges are shorter than the bend deductions');
+    throw inputRangeError('flatLength must be greater than 0: the flanges are shorter than the bend deductions', { code: 'invalid_geometry' });
   }
 
   const notes = new Notes();

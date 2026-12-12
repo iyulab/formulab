@@ -117,7 +117,9 @@ export function stabilityStudy(input: StabilityStudyInput): StabilityStudyResult
   const kStorage = Math.exp(intercept + slope / (storageTemp + 273.15));
   const predictedShelfLife = shelfLifeCriterion / kStorage;
   if (!Number.isFinite(predictedShelfLife)) {
-    throw new RangeError('the Arrhenius extrapolation to storageTemp leaves the representable range');
+    throw inputRangeError('the Arrhenius extrapolation to storageTemp leaves the representable range', {
+      code: 'parameter_out_of_range', parameter: 'storageTemp', got: storageTemp,
+    });
   }
 
   // Q10: ratio of rate constants at T and T+10

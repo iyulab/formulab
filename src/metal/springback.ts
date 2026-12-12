@@ -110,9 +110,11 @@ export function springback(input: SpringbackInput): SpringbackResult {
   // springs back completely, and the cubic below leaves its physical branch (double
   // root at x = 0.5, then Ks > 1 ⇒ negative springback). See @reference.
   if (x >= 0.5) {
-    throw new RangeError(
+    // x < 0.5 ⇔ bendRadius < 0.5·E·T / Y — the bound on the radius the caller gave.
+    throw inputRangeError(
       `bend stays fully elastic (x = Y*R/(E*T) = ${x.toFixed(4)} >= 0.5): the sheet takes no ` +
       'permanent set at this radius/thickness/material, outside the springback model domain (x < 0.5)',
+      { code: 'parameter_out_of_range', parameter: 'bendRadius', exclusive_max: (0.5 * eMPa * thickness) / yieldStrength, got: bendRadius },
     );
   }
 

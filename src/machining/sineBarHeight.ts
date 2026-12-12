@@ -50,7 +50,9 @@ export function sineBarHeight(input: SineBarHeightInput): SineBarHeightResult {
     const rounded = Math.round(height / roundToBlock) * roundToBlock;
     // A coarse block increment can round the stack past the bar length, where no angle exists.
     if (rounded > sineBarLength) {
-      throw new RangeError('roundToBlock rounds the gauge stack beyond the sine bar length');
+      throw inputRangeError('roundToBlock rounds the gauge stack beyond the sine bar length', {
+        code: 'parameter_out_of_range', parameter: 'roundToBlock', got: roundToBlock,
+      });
     }
     result.roundedHeight = roundTo(rounded, 4);
 

@@ -265,8 +265,11 @@ export function pressTonnage(input: PressTonnageInput): PressTonnageResult {
           code: 'parameter_out_of_range', parameter: 'blankDiameter', exclusive_min: punchDiameter, got: blankDiameter,
         });
       }
-      // The blank was derived from drawRatio, not given.
-      throw new RangeError('blankDiameter must be greater than punchDiameter');
+      // The blank was derived from drawRatio (blank = punch / drawRatio), not given: the input to
+      // change is the ratio, which must stay below 1 for the blank to exceed the punch.
+      throw inputRangeError('drawRatio must be less than 1 (the blank it implies is no larger than the punch)', {
+        code: 'parameter_out_of_range', parameter: 'drawRatio', exclusive_max: 1, got: input.drawRatio,
+      });
     }
   }
   // Combined operation requires an explicit operations array

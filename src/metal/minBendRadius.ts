@@ -4,6 +4,7 @@ import type {
   Din6935StrengthClass,
 } from './types.js';
 import { requireFinite } from '../utils.js';
+import { inputRangeError } from '../errors.js';
 
 /**
  * Minimum permissible bend radius for cold-bent flat steel, per DIN 6935.
@@ -96,7 +97,12 @@ export function minBendRadiusDin6935(
   const { thickness, strengthClass, rollingDirection, bendAngle = 90 } = input;
 
   if (!Number.isFinite(thickness) || thickness <= 0) {
-    throw new Error('thickness must be a positive number');
+    if (!Number.isFinite(thickness)) {
+      throw inputRangeError('thickness must be a finite number', { code: 'value_not_finite', parameter: 'thickness' });
+    }
+    throw inputRangeError('thickness must be a positive number', {
+      code: 'parameter_out_of_range', parameter: 'thickness', exclusive_min: 0, got: thickness,
+    });
   }
   if (thickness > DIN_6935_MAX_THICKNESS) return null;
 

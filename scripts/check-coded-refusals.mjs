@@ -4,10 +4,9 @@
  *
  * A bare `RangeError` has only an English sentence, which a consumer with a non-English UI can neither
  * show nor parse. `inputRangeError()` attaches `code`, `parameter`, the bound and
- * the value given. The guards whose condition reads as «one input against its bounds» were converted;
- * the rest (unknown table keys, conditions over several inputs, per-item checks inside loops) still throw
- * a bare `RangeError` and are counted here. The count may only go down: a new bare throw fails, and a
- * converted one asks for the baseline to be lowered so it cannot creep back.
+ * the value given. Every guard is converted — a condition on a value computed inside the function is
+ * stated as the bound it puts on an input the caller gave, in that input's unit — so the baseline is 0:
+ * a new bare throw fails.
  *
  * Run: `pnpm check:coded-refusals`. Exit 1 when the count rises above the baseline.
  */
@@ -16,7 +15,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Bare `throw new RangeError(` left in src/. Lower it when you convert one; never raise it. */
-const BASELINE = 13;
+const BASELINE = 0;
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 

@@ -65,7 +65,7 @@ export function weightedScore(input: WeightedScoreInput): WeightedScoreResult {
   // Normalize weights to sum to 1
   const weightSum = weights.reduce((a, v) => a + v, 0);
   if (weightSum === 0) {
-    throw new RangeError(`weight sum must be > 0, got ${weightSum}`);
+    throw inputRangeError(`weight sum must be > 0, got ${weightSum}`, { code: 'zero_total', parameter: 'weights' });
   }
   const normalizedWeights = weights.map((w) => roundTo(w / weightSum, 6));
 
