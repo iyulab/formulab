@@ -145,8 +145,19 @@ describe('thermalComfort', () => {
       ['non-positive metabolicRate', { metabolicRate: 0 }],
       ['negative clothingInsulation', { clothingInsulation: -0.1 }],
       ['negative airVelocity', { airVelocity: -0.1 }],
+      ['airTemp at absolute zero', { airTemp: -273.15 }],
+      ['radiantTemp below absolute zero', { radiantTemp: -987654 }],
     ])('should throw RangeError for %s', (_label, override) => {
       expect(() => thermalComfort({ ...valid, ...override })).toThrow(RangeError);
+    });
+
+    it('names the temperature below absolute zero', () => {
+      try {
+        thermalComfort({ ...valid, airTemp: -987654 });
+        expect.unreachable();
+      } catch (e) {
+        expect(e).toMatchObject({ code: 'parameter_out_of_range', parameter: 'airTemp', exclusive_min: -273.15, got: -987654 });
+      }
     });
 
     it('should accept negative (cold) temperatures', () => {

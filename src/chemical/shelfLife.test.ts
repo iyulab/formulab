@@ -260,4 +260,16 @@ describe('shelfLife rejects inputs that would produce a non-finite result', () =
   it('throws RangeError for negative q10', () => {
     expect(() => shelfLife({ shelfLifeAtRef: 30, refTemp: 25, targetTemp: 15, q10: -1 })).toThrow(RangeError);
   });
+  it.each([
+    ['refTemp', { refTemp: -273.15, targetTemp: 15 }],
+    ['targetTemp', { refTemp: 25, targetTemp: -987654 }],
+  ])('names %s at or below absolute zero', (parameter, temps) => {
+    try {
+      shelfLife({ shelfLifeAtRef: 30, q10: 2, ...temps });
+      expect.unreachable();
+    } catch (e) {
+      expect(e).toBeInstanceOf(RangeError);
+      expect(e).toMatchObject({ code: 'parameter_out_of_range', parameter, exclusive_min: -273.15 });
+    }
+  });
 });

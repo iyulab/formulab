@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `shelfLife()` and `thermalComfort()` refuse a temperature at or below absolute zero (`refTemp`, `targetTemp`,
+  `airTemp`, `radiantTemp`; `parameter_out_of_range` with `exclusive_min: -273.15`), as `heatTransfer()` already did. Such
+  a value used to reach the formula and give an overflowing or undefined result with no input named.
+
 ## [0.81.0] - 2026-12-12
 
 ### Changed

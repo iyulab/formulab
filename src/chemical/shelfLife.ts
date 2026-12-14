@@ -13,7 +13,8 @@ import { inputRangeError } from '../errors.js';
  *
  * @param input - Shelf life input with reference values and Q10 factor
  * @returns Estimated shelf life at target temperature
- * @throws RangeError if shelfLifeAtRef or q10 is not greater than 0
+ * @throws RangeError if shelfLifeAtRef or q10 is not greater than 0, or if
+ *   refTemp or targetTemp is at or below absolute zero (-273.15 °C)
  */
 export function shelfLife(input: ShelfLifeInput): ShelfLifeResult {
   requireFinite('shelfLife', input);
@@ -29,6 +30,18 @@ export function shelfLife(input: ShelfLifeInput): ShelfLifeResult {
   if (!(q10 > 0)) {
     throw inputRangeError('q10 must be greater than 0', {
       code: 'parameter_out_of_range', parameter: 'q10', exclusive_min: 0, got: q10,
+    });
+  }
+
+  // Temperatures are in °C; nothing is colder than absolute zero.
+  if (!(refTemp > -273.15)) {
+    throw inputRangeError('refTemp must be above absolute zero (-273.15 °C)', {
+      code: 'parameter_out_of_range', parameter: 'refTemp', exclusive_min: -273.15, got: refTemp,
+    });
+  }
+  if (!(targetTemp > -273.15)) {
+    throw inputRangeError('targetTemp must be above absolute zero (-273.15 °C)', {
+      code: 'parameter_out_of_range', parameter: 'targetTemp', exclusive_min: -273.15, got: targetTemp,
     });
   }
 

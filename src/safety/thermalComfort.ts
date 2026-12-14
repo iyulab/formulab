@@ -14,15 +14,27 @@ import { inputRangeError } from '../errors.js';
  * @reference ASHRAE Standard 55-2020
  * @reference pythermalcomfort reference implementation
  *
- * @throws {RangeError} relativeHumidity outside 0–100, metabolicRate ≤ 0,
- *   clothingInsulation < 0, or airVelocity < 0.
- * @remarks Air and radiant temperatures are in °C and may be negative, so they
- *   are not range-checked.
+ * @throws {RangeError} airTemp or radiantTemp at or below absolute zero (-273.15 °C),
+ *   relativeHumidity outside 0–100, metabolicRate ≤ 0, clothingInsulation < 0,
+ *   or airVelocity < 0.
+ * @remarks Air and radiant temperatures are in °C and may be negative; only the
+ *   physical floor is checked, not the ISO 7730 range of validity.
  */
 export function thermalComfort(input: ThermalComfortInput): ThermalComfortResult {
   requireFinite('thermalComfort', input);
   const { airTemp, radiantTemp, airVelocity, relativeHumidity, metabolicRate, clothingInsulation } = input;
 
+  // Temperatures are in °C; nothing is colder than absolute zero.
+  if (!(airTemp > -273.15)) {
+    throw inputRangeError('airTemp must be above absolute zero (-273.15 °C)', {
+      code: 'parameter_out_of_range', parameter: 'airTemp', exclusive_min: -273.15, got: airTemp,
+    });
+  }
+  if (!(radiantTemp > -273.15)) {
+    throw inputRangeError('radiantTemp must be above absolute zero (-273.15 °C)', {
+      code: 'parameter_out_of_range', parameter: 'radiantTemp', exclusive_min: -273.15, got: radiantTemp,
+    });
+  }
   if (relativeHumidity < 0 || relativeHumidity > 100) {
     throw inputRangeError('relativeHumidity must be between 0 and 100', {
       code: 'parameter_out_of_range', parameter: 'relativeHumidity', min: 0, max: 100, got: relativeHumidity,
