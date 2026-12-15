@@ -59,7 +59,7 @@ export function conformityDecision(input: ConformityDecisionInput): ConformityDe
   }
   if (upperLimit !== undefined && lowerLimit !== undefined && !(upperLimit > lowerLimit)) {
     throw inputRangeError('upperLimit must be greater than lowerLimit', {
-      code: 'parameter_out_of_range', parameter: 'upperLimit', exclusive_min: lowerLimit, got: upperLimit,
+      code: 'parameter_out_of_range', parameter: 'upperLimit', exclusive_min: lowerLimit, bound_by: ['lowerLimit'], got: upperLimit,
     });
   }
   if (!(expandedUncertainty >= 0)) {

@@ -173,7 +173,7 @@ export function injectionCycle(input: InjectionCycleInput): InjectionCycleResult
   }
   if (!(tempRatioDenominator > 0)) {
     throw inputRangeError('ejectionTemp must be higher than moldTemp', {
-      code: 'parameter_out_of_range', parameter: 'ejectionTemp', exclusive_min: props.moldTemp, got: props.ejectionTemp,
+      code: 'parameter_out_of_range', parameter: 'ejectionTemp', exclusive_min: props.moldTemp, bound_by: resin === 'custom' ? ['moldTemp'] : ['resin'], got: props.ejectionTemp,
     });
   }
   // The cooling-time model is the first term of the slab conduction series; it is positive only when
@@ -186,7 +186,7 @@ export function injectionCycle(input: InjectionCycleInput): InjectionCycleResult
       parameter: 'meltTemp',
       // The least melt temperature the model accepts: Tw + (Te − Tw)·π²/8.
       exclusive_min: props.moldTemp + tempRatioDenominator * piSquared / 8,
-      got: props.meltTemp,
+      bound_by: resin === 'custom' ? ['moldTemp', 'ejectionTemp'] : ['resin'], got: props.meltTemp,
     });
   }
   const coolingTime = (s * s / (piSquared * props.thermalDiffusivity)) * Math.log(tempRatio);

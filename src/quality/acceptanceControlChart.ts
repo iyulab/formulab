@@ -107,7 +107,7 @@ export function acceptanceControlChart(input: AcceptanceControlChartInput): Acce
   }
   if (p1 <= p0) {
     throw inputRangeError('rejectableProportion must exceed acceptableProportion', {
-      code: 'parameter_out_of_range', parameter: 'rejectableProportion', exclusive_min: p0, got: p1,
+      code: 'parameter_out_of_range', parameter: 'rejectableProportion', exclusive_min: p0, bound_by: ['acceptableProportion'], got: p1,
     });
   }
   if (alpha <= 0 || alpha >= 1) {

@@ -144,7 +144,7 @@ export function reliefValve(input: ReliefValveInput): ReliefValveResult {
     if (!(dp > 0)) {
       // dp > 0 ⇔ backPressure < the relieving pressure in gauge terms (set pressure plus overpressure).
       throw inputRangeError('relieving pressure must exceed the back pressure for a liquid relief (no differential to drive the flow)', {
-        code: 'parameter_out_of_range', parameter: 'backPressure', exclusive_max: P1 - patm, got: backPressure,
+        code: 'parameter_out_of_range', parameter: 'backPressure', exclusive_max: P1 - patm, bound_by: ['setPressure', 'overpressure'], got: backPressure,
       });
     }
     const QLpm = (requiredCapacity / (G * 999)) * 1000 / 60; // kg/h → L/min

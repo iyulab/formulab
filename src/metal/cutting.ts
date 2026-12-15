@@ -47,7 +47,7 @@ export function cutting(input: CuttingInput): CuttingResult {
   // more than one pass, and the MRR of one pass at that width is not a rate the cutter can reach.
   if (operation === 'milling' && input.widthOfCut !== undefined && input.widthOfCut > toolDiameter) {
     throw inputRangeError('widthOfCut must not exceed toolDiameter (a full-width slot)', {
-      code: 'parameter_out_of_range', parameter: 'widthOfCut', max: toolDiameter, got: input.widthOfCut,
+      code: 'parameter_out_of_range', parameter: 'widthOfCut', max: toolDiameter, bound_by: ['toolDiameter'], got: input.widthOfCut,
     });
   }
 

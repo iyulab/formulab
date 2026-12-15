@@ -104,12 +104,12 @@ export function pert(input: PertInput): PertResult {
     }
     if (!(t.optimistic <= t.mostLikely)) {
       throw inputRangeError(`task ${t.id} optimistic must not exceed mostLikely`, {
-        code: 'parameter_out_of_range', parameter: `tasks[${i}].optimistic`, max: t.mostLikely, got: t.optimistic,
+        code: 'parameter_out_of_range', parameter: `tasks[${i}].optimistic`, max: t.mostLikely, bound_by: [`tasks[${i}].mostLikely`], got: t.optimistic,
       });
     }
     if (!(t.mostLikely <= t.pessimistic)) {
       throw inputRangeError(`task ${t.id} mostLikely must not exceed pessimistic`, {
-        code: 'parameter_out_of_range', parameter: `tasks[${i}].mostLikely`, max: t.pessimistic, got: t.mostLikely,
+        code: 'parameter_out_of_range', parameter: `tasks[${i}].mostLikely`, max: t.pessimistic, bound_by: [`tasks[${i}].pessimistic`], got: t.mostLikely,
       });
     }
   });

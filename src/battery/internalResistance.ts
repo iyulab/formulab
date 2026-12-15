@@ -37,7 +37,7 @@ export function internalResistance(input: InternalResistanceInput): InternalResi
   // negative internal resistance — the two readings do not belong to one discharge.
   if (loadVoltage > openCircuitVoltage) {
     throw inputRangeError('loadVoltage must not exceed openCircuitVoltage', {
-      code: 'parameter_out_of_range', parameter: 'loadVoltage', max: openCircuitVoltage, got: loadVoltage,
+      code: 'parameter_out_of_range', parameter: 'loadVoltage', max: openCircuitVoltage, bound_by: ['openCircuitVoltage'], got: loadVoltage,
     });
   }
   const voltageDrop = roundTo(openCircuitVoltage - loadVoltage, 4);

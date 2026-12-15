@@ -138,7 +138,7 @@ export function lineBalancing(input: LineBalancingInput): LineBalancingResult {
   // Check if any task exceeds cycle time
   if (tasks.some(t => t.time > cycleTime)) {
     throw inputRangeError('cycleTime must be at least the maximum task time', {
-      code: 'parameter_out_of_range', parameter: 'cycleTime', min: Math.max(...tasks.map(t => t.time)), got: cycleTime,
+      code: 'parameter_out_of_range', parameter: 'cycleTime', min: Math.max(...tasks.map(t => t.time)), bound_by: ['tasks'], got: cycleTime,
     });
   }
 

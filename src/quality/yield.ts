@@ -29,7 +29,7 @@ export function yieldCalc(input: YieldInput): YieldResult {
     }
     if (!(step.good >= 0 && step.good <= step.total)) {
       throw inputRangeError(`step ${i + 1}: good (${step.good}) must be between 0 and total (${step.total})`, {
-        code: 'parameter_out_of_range', parameter: 'step.good', min: 0, max: step.total, got: step.good,
+        code: 'parameter_out_of_range', parameter: 'step.good', min: 0, max: step.total, bound_by: ['step.total'], got: step.good,
       });
     }
   });

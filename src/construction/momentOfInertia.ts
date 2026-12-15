@@ -73,7 +73,7 @@ function requirePositive(parameter: string, value: number): void {
 function requireFlangesBelowHeight(tf: number, H: number): void {
   if (2 * tf >= H) {
     throw inputRangeError('2 × flange thickness must be less than total height', {
-      code: 'parameter_out_of_range', parameter: 'flangeThickness', exclusive_max: H / 2, got: tf,
+      code: 'parameter_out_of_range', parameter: 'flangeThickness', exclusive_max: H / 2, bound_by: ['totalHeight'], got: tf,
     });
   }
 }
@@ -121,12 +121,12 @@ function calcHollowRectangle(B: number, H: number, b: number, h: number): Moment
   requirePositive('innerHeight', h);
   if (b >= B) {
     throw inputRangeError('Inner width must be smaller than outer width', {
-      code: 'parameter_out_of_range', parameter: 'innerWidth', exclusive_max: B, got: b,
+      code: 'parameter_out_of_range', parameter: 'innerWidth', exclusive_max: B, bound_by: ['outerWidth'], got: b,
     });
   }
   if (h >= H) {
     throw inputRangeError('Inner height must be smaller than outer height', {
-      code: 'parameter_out_of_range', parameter: 'innerHeight', exclusive_max: H, got: h,
+      code: 'parameter_out_of_range', parameter: 'innerHeight', exclusive_max: H, bound_by: ['outerHeight'], got: h,
     });
   }
   const area = B * H - b * h;
@@ -148,7 +148,7 @@ function calcHollowCircle(D: number, d: number): MomentOfInertiaResult {
   requirePositive('innerDiameter', d);
   if (d >= D) {
     throw inputRangeError('Inner diameter must be smaller than outer', {
-      code: 'parameter_out_of_range', parameter: 'innerDiameter', exclusive_max: D, got: d,
+      code: 'parameter_out_of_range', parameter: 'innerDiameter', exclusive_max: D, bound_by: ['outerDiameter'], got: d,
     });
   }
   const area = (Math.PI * (D * D - d * d)) / 4;
@@ -170,7 +170,7 @@ function calcIBeam(B: number, H: number, tw: number, tf: number): MomentOfInerti
   requirePositive('flangeThickness', tf);
   if (tw >= B) {
     throw inputRangeError('Web thickness must be less than flange width', {
-      code: 'parameter_out_of_range', parameter: 'webThickness', exclusive_max: B, got: tw,
+      code: 'parameter_out_of_range', parameter: 'webThickness', exclusive_max: B, bound_by: ['flangeWidth'], got: tw,
     });
   }
   requireFlangesBelowHeight(tf, H);

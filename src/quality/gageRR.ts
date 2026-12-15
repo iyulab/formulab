@@ -99,6 +99,7 @@ function gageRRAverageRange(input: GageRRInput): GageRRResult {
     const [parameter, min, max, got] = k3 === undefined ? ['numParts', 2, 10, numParts] as const
       : k2 === undefined ? ['numOperators', 2, 3, numOperators] as const
       : ['numTrials', 2, 3, numTrials] as const;
+    // bound-by: min and max are the fixed extents of the AIAG constant tables, picked by which dimension failed.
     throw inputRangeError(
       `the Average-Range method has AIAG constants for 2–3 trials, 2–3 operators and 2–10 parts (got ${numTrials} trials, ${numOperators} operators, ${numParts} parts) — use method 'anova'`,
       { code: 'parameter_out_of_range', parameter, min, max, got },

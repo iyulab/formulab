@@ -23,7 +23,7 @@ export function movingAverage(input: MovingAverageInput): MovingAverageResult {
   }
   if (window > data.length) {
     throw inputRangeError(`window must be <= data length (${data.length}), got ${window}`, {
-      code: 'parameter_out_of_range', parameter: 'window', max: data.length, got: window,
+      code: 'parameter_out_of_range', parameter: 'window', max: data.length, bound_by: ['data'], got: window,
     });
   }
 

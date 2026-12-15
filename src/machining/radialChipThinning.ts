@@ -33,7 +33,7 @@ export function radialChipThinning(input: RadialChipThinningInput): RadialChipTh
   }
   if (!(radialDepthOfCut > 0) || radialDepthOfCut >= toolDiameter) {
     throw inputRangeError('radialDepthOfCut must be greater than 0 and less than toolDiameter', {
-      code: 'parameter_out_of_range', parameter: 'radialDepthOfCut', exclusive_min: 0, exclusive_max: toolDiameter, got: radialDepthOfCut,
+      code: 'parameter_out_of_range', parameter: 'radialDepthOfCut', exclusive_min: 0, exclusive_max: toolDiameter, bound_by: ['toolDiameter'], got: radialDepthOfCut,
     });
   }
   if (!(chipLoadTarget > 0)) {

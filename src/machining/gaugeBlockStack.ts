@@ -111,7 +111,7 @@ export function gaugeBlockStack(input: GaugeBlockStackInput): GaugeBlockStackRes
   const setTotal = roundTo(setBlocks.reduce((sum, b) => sum + b, 0), 4);
   if (targetDimension > setTotal) {
     throw inputRangeError(`targetDimension ${targetDimension} is above what the ${availableSet} set can stack (${setTotal})`, {
-      code: 'parameter_out_of_range', parameter: 'targetDimension', max: setTotal, got: targetDimension,
+      code: 'parameter_out_of_range', parameter: 'targetDimension', max: setTotal, bound_by: ['availableSet'], got: targetDimension,
     });
   }
   const used = new Set<number>();

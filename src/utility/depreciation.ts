@@ -30,7 +30,7 @@ export function depreciation(input: DepreciationInput): DepreciationResult {
   }
   if (salvageValue >= assetCost) {
     throw inputRangeError(`salvageValue must be less than assetCost, got salvageValue=${salvageValue}, assetCost=${assetCost}`, {
-      code: 'parameter_out_of_range', parameter: 'salvageValue', exclusive_max: assetCost, got: salvageValue,
+      code: 'parameter_out_of_range', parameter: 'salvageValue', exclusive_max: assetCost, bound_by: ['assetCost'], got: salvageValue,
     });
   }
 

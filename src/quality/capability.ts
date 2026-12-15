@@ -49,7 +49,7 @@ export function capabilityIndices(
   // A capability is the room between two limits; with the limits crossed every index is negative.
   if (usl !== undefined && lsl !== undefined && !(usl > lsl)) {
     throw inputRangeError('usl must be greater than lsl', {
-      code: 'parameter_out_of_range', parameter: 'usl', exclusive_min: lsl, got: usl,
+      code: 'parameter_out_of_range', parameter: 'usl', exclusive_min: lsl, bound_by: ['lsl'], got: usl,
     });
   }
   if (!Number.isFinite(mean)) {

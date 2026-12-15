@@ -26,7 +26,7 @@ export function degreeDay(input: DegreeDayInput): DegreeDayResult {
   // and the neutral days (total − heating − cooling) would go negative.
   if (baseHeating > baseCooling) {
     throw inputRangeError('baseHeating must not exceed baseCooling', {
-      code: 'parameter_out_of_range', parameter: 'baseHeating', max: baseCooling, got: baseHeating,
+      code: 'parameter_out_of_range', parameter: 'baseHeating', max: baseCooling, bound_by: ['baseCooling'], got: baseHeating,
     });
   }
 

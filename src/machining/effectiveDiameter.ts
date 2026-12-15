@@ -41,7 +41,7 @@ export function effectiveDiameter(input: EffectiveDiameterInput): EffectiveDiame
   }
   if (axialDepthOfCut > toolDiameter) {
     throw inputRangeError(`axialDepthOfCut must not exceed toolDiameter (${axialDepthOfCut} > ${toolDiameter})`, {
-      code: 'parameter_out_of_range', parameter: 'axialDepthOfCut', max: toolDiameter, got: axialDepthOfCut,
+      code: 'parameter_out_of_range', parameter: 'axialDepthOfCut', max: toolDiameter, bound_by: ['toolDiameter'], got: axialDepthOfCut,
     });
   }
   if (cuttingSpeed !== undefined && cuttingSpeed <= 0) {

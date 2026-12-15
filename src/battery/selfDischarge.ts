@@ -45,7 +45,7 @@ export function selfDischarge(input: SelfDischargeInput): SelfDischargeResult {
   // before the cell settled (or after a charge), and would report a negative discharge rate.
   if (finalVoltage > initialVoltage) {
     throw inputRangeError('finalVoltage must not exceed initialVoltage', {
-      code: 'parameter_out_of_range', parameter: 'finalVoltage', max: initialVoltage, got: finalVoltage,
+      code: 'parameter_out_of_range', parameter: 'finalVoltage', max: initialVoltage, bound_by: ['initialVoltage'], got: finalVoltage,
     });
   }
   if (limitMvPerDay !== undefined && !(limitMvPerDay > 0)) {

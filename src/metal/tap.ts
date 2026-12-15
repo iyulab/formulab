@@ -73,8 +73,8 @@ export function tap(input: TapInput): TapResult {
     // The bound in the caller's own unit: a metric pitch below D / 1.0825, or a TPI above 25.4 × 1.0825 / D.
     const coreFactor = 1.25 * 0.866025;
     throw inputRangeError('pitch is too coarse for the major diameter — the minor diameter would not be positive', standard === 'metric'
-      ? { code: 'parameter_out_of_range', parameter: 'pitch', exclusive_max: majorDiameter / coreFactor, got: inputPitch }
-      : { code: 'parameter_out_of_range', parameter: 'pitch', exclusive_min: (25.4 * coreFactor) / majorDiameter, got: inputPitch });
+      ? { code: 'parameter_out_of_range', parameter: 'pitch', exclusive_max: majorDiameter / coreFactor, bound_by: ['majorDiameter'], got: inputPitch }
+      : { code: 'parameter_out_of_range', parameter: 'pitch', exclusive_min: (25.4 * coreFactor) / majorDiameter, bound_by: ['majorDiameter'], got: inputPitch });
   }
 
   // Pitch diameter (at mid-height of thread)
@@ -88,7 +88,7 @@ export function tap(input: TapInput): TapResult {
   const maxPercentage = (100 * majorDiameter) / (1.5 * H);
   if (!(threadPercentage < maxPercentage)) {
     throw inputRangeError('threadPercentage leaves no hole to drill for this diameter and pitch', {
-      code: 'parameter_out_of_range', parameter: 'threadPercentage', exclusive_max: roundTo(maxPercentage, 2), got: threadPercentage,
+      code: 'parameter_out_of_range', parameter: 'threadPercentage', exclusive_max: roundTo(maxPercentage, 2), bound_by: ['majorDiameter', 'pitch'], got: threadPercentage,
     });
   }
   const tapDrillSize = majorDiameter - (threadPercentage / 100) * 1.5 * H;

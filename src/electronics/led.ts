@@ -56,7 +56,7 @@ export function ledResistor(input: LedResistorInput): LedResistorResult {
   // Validate inputs
   if (supplyVoltage <= forwardVoltage) {
     throw inputRangeError('Supply voltage must be greater than forward voltage', {
-      code: 'parameter_out_of_range', parameter: 'supplyVoltage', exclusive_min: forwardVoltage, got: supplyVoltage,
+      code: 'parameter_out_of_range', parameter: 'supplyVoltage', exclusive_min: forwardVoltage, bound_by: ['forwardVoltage'], got: supplyVoltage,
     });
   }
   if (forwardCurrent <= 0) {

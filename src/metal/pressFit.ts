@@ -81,7 +81,7 @@ export function pressFit(input: PressFitInput): PressFitResult {
   if (!(hubOuterDiameter > Math.max(shaftDiameter, holeDiameter))) {
     throw inputRangeError('hubOuterDiameter must be greater than shaftDiameter and holeDiameter', {
       code: 'parameter_out_of_range', parameter: 'hubOuterDiameter',
-      exclusive_min: Math.max(shaftDiameter, holeDiameter), got: hubOuterDiameter,
+      exclusive_min: Math.max(shaftDiameter, holeDiameter), bound_by: ['shaftDiameter', 'holeDiameter'], got: hubOuterDiameter,
     });
   }
 

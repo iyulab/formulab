@@ -7,7 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A bound computed from other inputs names them.** A refusal whose bound depends on what the caller gave elsewhere now
+  carries `bound_by`, the names of those inputs as the caller passes them: `cuspHeight()` refuses a `stepover` above twice
+  the tool radius with `bound_by: ['toolRadius']`, `cutting()` a `widthOfCut` above the tool diameter with
+  `['toolDiameter']`, `boilerEfficiency()` a `steamOutput` above what the fuel can raise with the four inputs of that heat
+  balance, `springback()` a `bendRadius` with the thickness and the material (or, for a custom material, its modulus and
+  yield strength). Sixty refusals in 48 source files carry it; a fixed bound of the method (`exclusive_min: 0`, a table's
+  range) carries none. The field is optional and additive: a consumer that reads `parameter` and the bounds is unaffected.
+  `pnpm check:bound-sources` (CI) fails on a computed bound without it, and on a name that is not an input of the
+  function.
+
 ### Fixed
+
+- `vibration()` with a hollow section names the refused input `innerDiameter` (it said `Di`, the name of a local
+  variable no caller passes) when the inner diameter is not below the outer one, with `bound_by: ['outerDiameter']`.
 
 - `shelfLife()` and `thermalComfort()` refuse a temperature at or below absolute zero (`refTemp`, `targetTemp`,
   `airTemp`, `radiantTemp`; `parameter_out_of_range` with `exclusive_min: -273.15`), as `heatTransfer()` already did. Such

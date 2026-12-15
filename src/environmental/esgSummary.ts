@@ -69,7 +69,7 @@ export function esgSummary(input: EsgSummaryInput): EsgSummaryResult {
   const yearsElapsed = currentYear - baselineYear;
   if (yearsElapsed < 0) {
     throw inputRangeError('currentYear must not be before baselineYear', {
-      code: 'parameter_out_of_range', parameter: 'currentYear', min: baselineYear, got: currentYear,
+      code: 'parameter_out_of_range', parameter: 'currentYear', min: baselineYear, bound_by: ['baselineYear'], got: currentYear,
     });
   }
   // No elapsed time → no trend: the rate and the projection have no value, not 0.

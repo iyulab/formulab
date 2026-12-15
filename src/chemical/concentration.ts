@@ -83,7 +83,7 @@ export function concentration(input: ConcentrationInput): ConcentrationResult {
   if (wtPercent > 100) {
     // Every unit is proportional to wt% here, so 100 wt% bounds the value in the unit given.
     throw inputRangeError(`value describes ${roundTo(wtPercent, 2)} wt% solute — a solution holds at most 100 wt% (10⁶ ppm)`, {
-      code: 'parameter_out_of_range', parameter: 'value', max: (value * 100) / wtPercent, got: value,
+      code: 'parameter_out_of_range', parameter: 'value', max: (value * 100) / wtPercent, bound_by: fromUnit === 'molPerL' ? ['molecularWeight', 'solutionDensity'] : undefined, got: value,
     });
   }
 

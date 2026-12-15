@@ -64,7 +64,7 @@ export function chargingLoss(input: ChargingLossInput): ChargingLossResult {
   }
   if (targetSoc <= soc) {
     throw inputRangeError(`targetSoc (${targetSoc}) must be above soc (${soc}) — there is nothing to charge`, {
-      code: 'parameter_out_of_range', parameter: 'targetSoc', exclusive_min: soc, got: targetSoc,
+      code: 'parameter_out_of_range', parameter: 'targetSoc', exclusive_min: soc, bound_by: ['soc'], got: targetSoc,
     });
   }
   if (!(chargerEfficiency > 0 && chargerEfficiency <= 1)) {

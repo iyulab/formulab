@@ -31,7 +31,7 @@ export function evCharging(input: ChargingInput): ChargingResult {
   }
   if (socEndPercent <= socStartPercent) {
     throw inputRangeError('socEndPercent must be greater than socStartPercent', {
-      code: 'parameter_out_of_range', parameter: 'socEndPercent', exclusive_min: socStartPercent, got: socEndPercent,
+      code: 'parameter_out_of_range', parameter: 'socEndPercent', exclusive_min: socStartPercent, bound_by: ['socStartPercent'], got: socEndPercent,
     });
   }
   if (chargerPowerKw <= 0) {

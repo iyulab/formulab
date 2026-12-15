@@ -61,7 +61,7 @@ export function ladderAngle(input: LadderAngleInput): LadderAngleResult {
     // height + ladderLength → baseDistance
     if (ladderLength < height) {
       throw inputRangeError('ladderLength must not be shorter than height', {
-        code: 'parameter_out_of_range', parameter: 'ladderLength', min: height, got: ladderLength,
+        code: 'parameter_out_of_range', parameter: 'ladderLength', min: height, bound_by: ['height'], got: ladderLength,
       });
     }
     if (ladderLength === height) {
@@ -76,7 +76,7 @@ export function ladderAngle(input: LadderAngleInput): LadderAngleResult {
     // baseDistance + ladderLength → height
     if (ladderLength < baseDistance) {
       throw inputRangeError('ladderLength must not be shorter than baseDistance', {
-        code: 'parameter_out_of_range', parameter: 'ladderLength', min: baseDistance, got: ladderLength,
+        code: 'parameter_out_of_range', parameter: 'ladderLength', min: baseDistance, bound_by: ['baseDistance'], got: ladderLength,
       });
     }
     if (ladderLength === baseDistance) {

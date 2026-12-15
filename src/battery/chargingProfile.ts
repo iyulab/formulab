@@ -50,7 +50,7 @@ export function chargingProfile(input: ChargingProfileInput): ChargingProfileRes
   }
   if (!(cutoffCurrentA < chargingCurrentA)) {
     throw inputRangeError('cutoffCurrentA must be less than chargingCurrentA', {
-      code: 'parameter_out_of_range', parameter: 'cutoffCurrentA', exclusive_max: chargingCurrentA, got: cutoffCurrentA,
+      code: 'parameter_out_of_range', parameter: 'cutoffCurrentA', exclusive_max: chargingCurrentA, bound_by: ['chargingCurrentA'], got: cutoffCurrentA,
     });
   }
   if (!(ccEndSocPercent > 0) || ccEndSocPercent >= 100) {

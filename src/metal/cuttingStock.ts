@@ -54,7 +54,7 @@ export function cuttingStock(input: CuttingStockInput): CuttingStockResult {
   const tooLong = pieces.findIndex(p => p.length > stockLength);
   if (tooLong >= 0) {
     throw inputRangeError('piece length must not exceed stockLength', {
-      code: 'parameter_out_of_range', parameter: `pieces[${tooLong}].length`, max: stockLength, got: pieces[tooLong].length,
+      code: 'parameter_out_of_range', parameter: `pieces[${tooLong}].length`, max: stockLength, bound_by: ['stockLength'], got: pieces[tooLong].length,
     });
   }
 

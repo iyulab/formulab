@@ -93,7 +93,7 @@ export function metalWeight(input: MetalWeightInput): MetalWeightResult {
       }
       if (input.outerDiameter <= input.innerDiameter) {
         throw inputRangeError('outerDiameter must be greater than innerDiameter', {
-          code: 'parameter_out_of_range', parameter: 'outerDiameter', exclusive_min: input.innerDiameter, got: input.outerDiameter,
+          code: 'parameter_out_of_range', parameter: 'outerDiameter', exclusive_min: input.innerDiameter, bound_by: ['innerDiameter'], got: input.outerDiameter,
         });
       }
       const outerRadius = input.outerDiameter / 2;
@@ -120,7 +120,7 @@ export function metalWeight(input: MetalWeightInput): MetalWeightResult {
       // A leg cannot be thinner than the section is thick; past that the corner overlap exceeds the legs.
       if (input.thickness > Math.min(input.width, input.height)) {
         throw inputRangeError('thickness must not exceed width or height', {
-          code: 'parameter_out_of_range', parameter: 'thickness', max: Math.min(input.width, input.height), got: input.thickness,
+          code: 'parameter_out_of_range', parameter: 'thickness', max: Math.min(input.width, input.height), bound_by: ['width', 'height'], got: input.thickness,
         });
       }
       // L-angle: two legs minus the corner overlap

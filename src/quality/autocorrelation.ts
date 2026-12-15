@@ -51,7 +51,7 @@ export function autocorrelation(input: AutocorrelationInput): AutocorrelationRes
   const n = values.length;
   if (n < maxLag + 2) {
     throw inputRangeError(`At least ${maxLag + 2} readings are required for maxLag ${maxLag}`, {
-      code: 'insufficient_data', parameter: 'values', min: maxLag + 2, got: n,
+      code: 'insufficient_data', parameter: 'values', min: maxLag + 2, bound_by: ['maxLag'], got: n,
     });
   }
   if (values.every((v) => v === values[0])) {

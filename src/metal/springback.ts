@@ -114,7 +114,7 @@ export function springback(input: SpringbackInput): SpringbackResult {
     throw inputRangeError(
       `bend stays fully elastic (x = Y*R/(E*T) = ${x.toFixed(4)} >= 0.5): the sheet takes no ` +
       'permanent set at this radius/thickness/material, outside the springback model domain (x < 0.5)',
-      { code: 'parameter_out_of_range', parameter: 'bendRadius', exclusive_max: (0.5 * eMPa * thickness) / yieldStrength, got: bendRadius },
+      { code: 'parameter_out_of_range', parameter: 'bendRadius', exclusive_max: (0.5 * eMPa * thickness) / yieldStrength, bound_by: material === 'custom' ? ['thickness', 'elasticModulus', 'yieldStrength'] : ['thickness', 'material'], got: bendRadius },
     );
   }
 

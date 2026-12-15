@@ -69,7 +69,7 @@ export function flowControl(input: FlowControlInput): FlowControlResult {
   // Flow through a valve needs a pressure drop across it; none (or a reversed one) has no Cv.
   if (!(pressureDrop > 0)) {
     throw inputRangeError('outletPressure must be lower than inletPressure', {
-      code: 'parameter_out_of_range', parameter: 'outletPressure', exclusive_max: inletPressure, got: outletPressure,
+      code: 'parameter_out_of_range', parameter: 'outletPressure', exclusive_max: inletPressure, bound_by: ['inletPressure'], got: outletPressure,
     });
   }
 

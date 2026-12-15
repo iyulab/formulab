@@ -95,7 +95,7 @@ export function eoqCostCurve(input: EoqCostCurveInput): EoqCostPoint[] {
   }
   if (!(maxQuantity > minQuantity)) {
     throw inputRangeError('maxQuantity must be greater than minQuantity', {
-      code: 'parameter_out_of_range', parameter: 'maxQuantity', exclusive_min: minQuantity, got: maxQuantity,
+      code: 'parameter_out_of_range', parameter: 'maxQuantity', exclusive_min: minQuantity, bound_by: ['minQuantity'], got: maxQuantity,
     });
   }
   if (!Number.isInteger(points) || points < 2) {

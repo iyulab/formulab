@@ -181,6 +181,16 @@ describe('vibration', () => {
   });
 
   describe('hollow cross section', () => {
+    it('refuses an inner diameter not below the outer one, by the names the caller passes', () => {
+      try {
+        vibration({ system: 'cantilever', material: 'steel', length: 400, crossSection: 'hollow', outerDiameter: 20, innerDiameter: 20 });
+        expect.unreachable();
+      } catch (e) {
+        expect(e).toBeInstanceOf(RangeError);
+        expect(e).toMatchObject({ code: 'parameter_out_of_range', parameter: 'innerDiameter', exclusive_max: 20, bound_by: ['outerDiameter'], got: 20 });
+      }
+    });
+
     it('should calculate for hollow tube', () => {
       const result = vibration({
         system: 'cantilever',

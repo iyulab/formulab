@@ -30,7 +30,7 @@ export function workSampling(input: WorkSamplingInput): WorkSamplingResult {
   }
   if (!Number.isFinite(activityObservations) || activityObservations < 0 || activityObservations > totalObservations) {
     throw inputRangeError('Activity observations must be between 0 and total observations', {
-      code: 'parameter_out_of_range', parameter: 'activityObservations', min: 0, max: totalObservations, got: activityObservations,
+      code: 'parameter_out_of_range', parameter: 'activityObservations', min: 0, max: totalObservations, bound_by: ['totalObservations'], got: activityObservations,
     });
   }
   if (!Number.isFinite(confidence) || confidence <= 0 || confidence >= 1) {

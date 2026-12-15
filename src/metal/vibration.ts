@@ -168,8 +168,8 @@ export function vibration(input: VibrationInput): VibrationResult {
         });
       }
       if (Di >= Do) {
-        throw inputRangeError('Di must be less than Do', {
-          code: 'parameter_out_of_range', parameter: 'Di', exclusive_max: Do, got: Di,
+        throw inputRangeError('innerDiameter must be less than outerDiameter', {
+          code: 'parameter_out_of_range', parameter: 'innerDiameter', exclusive_max: Do, bound_by: ['outerDiameter'], got: Di,
         });
       }
       I = (Math.PI / 64) * (Math.pow(Do, 4) - Math.pow(Di, 4));

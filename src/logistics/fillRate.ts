@@ -31,7 +31,7 @@ export function fillRate(input: FillRateInput): FillRateResult {
   // More filled than ordered (or a negative count) is a mistyped input, not a 100 % or 0 % fill rate.
   if (filledComplete < 0 || filledComplete > totalOrders) {
     throw inputRangeError('filledComplete must be between 0 and totalOrders', {
-      code: 'parameter_out_of_range', parameter: 'filledComplete', min: 0, max: totalOrders, got: filledComplete,
+      code: 'parameter_out_of_range', parameter: 'filledComplete', min: 0, max: totalOrders, bound_by: ['totalOrders'], got: filledComplete,
     });
   }
   const actualFilled = filledComplete;

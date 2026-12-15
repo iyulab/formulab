@@ -128,7 +128,7 @@ export function scope2Emissions(input: Scope2EmissionsInput): Scope2EmissionsRes
     }
     if (effectiveContractedKwh > electricityKwh) {
       throw inputRangeError('contractedKwh cannot exceed electricityKwh', {
-        code: 'parameter_out_of_range', parameter: 'contractedKwh', max: electricityKwh, got: effectiveContractedKwh,
+        code: 'parameter_out_of_range', parameter: 'contractedKwh', max: electricityKwh, bound_by: ['electricityKwh'], got: effectiveContractedKwh,
       });
     }
     const remainderKwh = electricityKwh - effectiveContractedKwh;

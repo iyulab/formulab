@@ -262,7 +262,7 @@ export function pressTonnage(input: PressTonnageInput): PressTonnageResult {
     if (derivedBlank > 0 && !(derivedBlank > punchDiameter)) {
       if (blankDiameter > 0) {
         throw inputRangeError('blankDiameter must be greater than punchDiameter', {
-          code: 'parameter_out_of_range', parameter: 'blankDiameter', exclusive_min: punchDiameter, got: blankDiameter,
+          code: 'parameter_out_of_range', parameter: 'blankDiameter', exclusive_min: punchDiameter, bound_by: ['punchDiameter'], got: blankDiameter,
         });
       }
       // The blank was derived from drawRatio (blank = punch / drawRatio), not given: the input to

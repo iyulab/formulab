@@ -53,7 +53,7 @@ export function dpmo(input: DpmoInput): DpmoResult {
   const totalOpportunities = units * opportunities;
   if (defects > totalOpportunities) {
     throw inputRangeError('defects must not exceed units × opportunities', {
-      code: 'parameter_out_of_range', parameter: 'defects', max: totalOpportunities, got: defects,
+      code: 'parameter_out_of_range', parameter: 'defects', max: totalOpportunities, bound_by: ['units', 'opportunities'], got: defects,
     });
   }
 

@@ -42,7 +42,7 @@ export function oee(input: OeeInput): OeeResult {
   }
   if (runTime > plannedTime) {
     throw inputRangeError(`Invalid input: runTime (${runTime}) cannot exceed plannedTime (${plannedTime})`, {
-      code: 'parameter_out_of_range', parameter: 'runTime', max: plannedTime, got: runTime,
+      code: 'parameter_out_of_range', parameter: 'runTime', max: plannedTime, bound_by: ['plannedTime'], got: runTime,
     });
   }
   if (!(idealCycleTime > 0)) {
@@ -62,7 +62,7 @@ export function oee(input: OeeInput): OeeResult {
   }
   if (goodCount > totalCount) {
     throw inputRangeError(`Invalid input: goodCount (${goodCount}) cannot exceed totalCount (${totalCount})`, {
-      code: 'parameter_out_of_range', parameter: 'goodCount', max: totalCount, got: goodCount,
+      code: 'parameter_out_of_range', parameter: 'goodCount', max: totalCount, bound_by: ['totalCount'], got: goodCount,
     });
   }
 

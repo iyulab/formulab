@@ -77,7 +77,7 @@ export function threadOverWires(input: ThreadOverWiresInput): ThreadOverWiresRes
     throw inputRangeError(
       `pitch ${pitch} is too coarse for majorDiameter ${majorDiameter}: the pitch diameter would be ${roundTo(pitchDiameter, 4)} (pitch must be below ${roundTo(majorDiameter / depthFactor, 4)})`,
       {
-        code: 'parameter_out_of_range', parameter: 'pitch', exclusive_max: roundTo(majorDiameter / depthFactor, 4), got: pitch,
+        code: 'parameter_out_of_range', parameter: 'pitch', exclusive_max: roundTo(majorDiameter / depthFactor, 4), bound_by: ['majorDiameter', 'threadAngle'], got: pitch,
       },
     );
   }

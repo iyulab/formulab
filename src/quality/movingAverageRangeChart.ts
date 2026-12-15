@@ -58,7 +58,7 @@ export function movingAverageRangeChart(
   }
   if (values.length < k + 1) {
     throw inputRangeError(`At least ${k + 1} values are required for windowSize ${k}`, {
-      code: 'insufficient_data', parameter: 'values', min: k + 1, got: values.length,
+      code: 'insufficient_data', parameter: 'values', min: k + 1, bound_by: ['windowSize'], got: values.length,
     });
   }
 

@@ -100,7 +100,7 @@ export function illuminance(input: IlluminanceInput): IlluminanceResult {
 
   if (hm <= 0) {
     throw inputRangeError('luminaireHeight must be greater than workplaneHeight', {
-      code: 'parameter_out_of_range', parameter: 'luminaireHeight', exclusive_min: workplaneHeight, got: luminaireHeight,
+      code: 'parameter_out_of_range', parameter: 'luminaireHeight', exclusive_min: workplaneHeight, bound_by: ['workplaneHeight'], got: luminaireHeight,
     });
   }
 

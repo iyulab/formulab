@@ -63,7 +63,7 @@ export function kFactorReverse(input: KFactorReverseInput): KFactorReverseResult
     const flatAt = (k: number) => legA + legB - 2 * ossb + bendAngleRad * (insideRadius + k * thickness);
     throw inputRangeError(
       `the measured flat length does not fit this bend: it implies a K-factor of ${kFactor.toFixed(3)}, outside [0, 1]`,
-      { code: 'parameter_out_of_range', parameter: 'measuredFlatLength', min: flatAt(0), max: flatAt(1), got: measuredFlatLength },
+      { code: 'parameter_out_of_range', parameter: 'measuredFlatLength', min: flatAt(0), max: flatAt(1), bound_by: ['legA', 'legB', 'insideRadius', 'thickness', 'bendAngle'], got: measuredFlatLength },
     );
   }
 
