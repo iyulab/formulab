@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.82.0] - 2026-12-15
+
 ### Added
 
 - **A bound computed from other inputs names them.** A refusal whose bound depends on what the caller gave elsewhere now
@@ -23,7 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `vibration()` with a hollow section names the refused input `innerDiameter` (it said `Di`, the name of a local
   variable no caller passes) when the inner diameter is not below the outer one, with `bound_by: ['outerDiameter']`.
-
 - `shelfLife()` and `thermalComfort()` refuse a temperature at or below absolute zero (`refTemp`, `targetTemp`,
   `airTemp`, `radiantTemp`; `parameter_out_of_range` with `exclusive_min: -273.15`), as `heatTransfer()` already did. Such
   a value used to reach the formula and give an overflowing or undefined result with no input named.
