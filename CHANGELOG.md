@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `palletStack()` says what keeps a pallet empty: `emptyBecause` is `height`, `footprint` or `weight` when `totalBoxes`
+  is 0, and absent otherwise.
 - `pressTonnage()` returns `requiredTonnage`, the total force with the safety factor in metric tons-force before it is
   rounded up to a press size - what to compare an existing press with. `recommendedPress` alone calls a 45 t press too
   small for a 42 t job.

@@ -71,6 +71,8 @@ export function palletStack(input: PalletStackInput): PalletStackResult {
       boxesPerLayer: 0, layers: 0, totalBoxes: 0, loadedLayers: 0,
       bestOrientation: { length: box.length, width: box.width, height: box.height },
       stackHeight: 0, loadedHeight: deckHeight, totalWeight: roundTo(palletWeight, 3), limitedBy: 'space', volumeUtilization: 0,
+      // Boxes stay upright, so no turn on the floor makes a box that is too tall fit.
+      emptyBecause: box.height > maxHeight ? 'height' : 'footprint',
     };
   }
 
@@ -88,6 +90,7 @@ export function palletStack(input: PalletStackInput): PalletStackResult {
     loadedHeight: deckHeight + loadedLayers * orient.height,
     totalWeight: roundTo(totalBoxes * boxWeight + palletWeight, 3),
     limitedBy: totalBoxes < stacked ? 'weight' : 'space',
+    ...(totalBoxes === 0 && { emptyBecause: 'weight' as const }),
     volumeUtilization: roundTo((totalBoxes * orient.length * orient.width * orient.height / (pallet.length * pallet.width * maxHeight)) * 100, 2),
   };
 }

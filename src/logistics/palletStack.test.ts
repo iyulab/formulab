@@ -262,3 +262,26 @@ describe('palletStack pallet weight', () => {
     );
   });
 });
+
+describe('palletStack names what keeps the pallet empty', () => {
+  const pallet = { length: 1200, width: 800 };
+  const box = { length: 400, width: 300, height: 250 };
+  const stack = (over: Partial<Parameters<typeof palletStack>[0]>) =>
+    palletStack({ pallet, box, maxHeight: 1000, rotation: 'layered', ...over });
+
+  it('height, footprint or weight', () => {
+    expect(stack({ maxHeight: 200 }).emptyBecause).toBe('height');
+    expect(stack({ box: { length: 1300, width: 300, height: 250 } }).emptyBecause).toBe('footprint');
+    expect(stack({ boxWeight: 20, maxWeight: 15 }).emptyBecause).toBe('weight');
+    expect(stack({ boxWeight: 20, maxWeight: 15, palletWeight: 25 }).emptyBecause).toBe('weight');
+  });
+
+  it('names the height when neither the height nor the footprint fits', () => {
+    expect(stack({ box: { length: 1300, width: 300, height: 1100 } }).emptyBecause).toBe('height');
+  });
+
+  it('is absent when the pallet carries a box, also under a weight limit', () => {
+    expect(stack({})).not.toHaveProperty('emptyBecause');
+    expect(stack({ boxWeight: 20, maxWeight: 100 })).not.toHaveProperty('emptyBecause');
+  });
+});

@@ -197,6 +197,12 @@ export interface PalletStackResult {
   /** kg — the loaded pallet: `totalBoxes × boxWeight + palletWeight`. */
   totalWeight: number;
   limitedBy: 'space' | 'weight';
+  /**
+   * What keeps the pallet empty, present only when `totalBoxes` is 0: the box is taller than `maxHeight` (`height`, also
+   * when its footprint does not fit either), larger than the deck however it may be turned (`footprint`), or too heavy
+   * for what `maxWeight` leaves (`weight`).
+   */
+  emptyBecause?: 'height' | 'footprint' | 'weight';
   /** % of the pallet's footprint × `maxHeight` the boxes take. */
   volumeUtilization: number;
 }
