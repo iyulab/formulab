@@ -19,12 +19,11 @@ const WELD_EFFICIENCY: Record<WeldProcess, number> = {
 };
 
 /** Typical carbon content by base metal */
-const TYPICAL_COMPOSITION: Record<WeldBaseMetal, {
+const TYPICAL_COMPOSITION: Record<Exclude<WeldBaseMetal, 'stainlessSteel'>, {
   C: number; Mn: number; Cr: number; Mo: number; V: number; Ni: number; Cu: number; Si: number;
 }> = {
   mildSteel: { C: 0.15, Mn: 0.60, Cr: 0, Mo: 0, V: 0, Ni: 0, Cu: 0, Si: 0.20 },
   lowAlloySteel: { C: 0.20, Mn: 1.00, Cr: 0.50, Mo: 0.25, V: 0.05, Ni: 0.50, Cu: 0, Si: 0.30 },
-  stainlessSteel: { C: 0.08, Mn: 2.00, Cr: 18.0, Mo: 2.5, V: 0, Ni: 10.0, Cu: 0, Si: 1.00 },
   castIron: { C: 3.50, Mn: 0.50, Cr: 0, Mo: 0, V: 0, Ni: 0, Cu: 0, Si: 2.00 },
 };
 
@@ -96,16 +95,58 @@ function getPreheatTempAWS(ce: number, thickness: number, heatInput: number): { 
   };
 }
 
-/** Interpass temperature limits */
-function getInterpassTemp(baseMetal: WeldBaseMetal): { min: number; max: number } {
-  switch (baseMetal) {
-    case 'stainlessSteel':
-      return { min: 20, max: 150 }; // Lower to prevent sensitization
-    case 'castIron':
-      return { min: 150, max: 300 }; // Keep warm
-    default:
-      return { min: 20, max: 250 };
+/**
+ * Interpass temperature limits. The joint must not cool below its preheat between passes, so the preheat range
+ * raises both ends when it is higher than the usual limits.
+ */
+function getInterpassTemp(baseMetal: WeldBaseMetal, preheat: { min: number; max: number }): { min: number; max: number } {
+  const usual = baseMetal === 'castIron' ? { min: 150, max: 300 } : { min: 20, max: 250 };
+  return { min: Math.max(usual.min, preheat.min), max: Math.max(usual.max, preheat.max) };
+}
+
+/**
+ * CEN (Yurioka): C + A(C) x {Si/24 + Mn/6 + Cu/15 + Ni/20 + (Cr+Mo+V)/5}, A(C) = 0.75 + 0.25 tanh[20(C - 0.12)].
+ * A(C) runs from about 0.5 at low carbon, where CEN follows Pcm, to 1.0 above about 0.18 % C, where it follows
+ * CE (IIW). One scale for every carbon content, so a grade read from it does not jump at a changeover point.
+ */
+function carbonEquivalentYurioka(
+  C: number, Mn: number, Cr: number, Mo: number, V: number, Ni: number, Cu: number, Si: number
+): number {
+  const accommodation = 0.75 + 0.25 * Math.tanh(20 * (C - 0.12));
+  return C + accommodation * (Si / 24 + Mn / 6 + Cu / 15 + Ni / 20 + (Cr + Mo + V) / 5);
+}
+
+/** Austenitic stainless: no transformation hardening on cooling, so only heat input and the interpass limit apply. */
+function austeniticStainlessResult(heatInput: number, efficiency: number): WeldHeatResult {
+  const recommendations = ['No preheat needed - austenitic stainless does not harden on cooling'];
+  const recommendationCodes: WeldRecommendation[] = [{ code: 'stainlessNoPreheat', params: {} }];
+  if (heatInput > 3.0) {
+    recommendations.push('High heat input may cause excessive grain growth in HAZ');
+    recommendationCodes.push({ code: 'highHeatInput', params: {} });
   }
+  recommendations.push('Maintain low interpass temperature (<150°C) to prevent sensitization');
+  recommendationCodes.push({ code: 'stainlessInterpass', params: {} });
+  recommendations.push('Use matching filler metal with controlled ferrite content');
+  recommendationCodes.push({ code: 'stainlessFiller', params: {} });
+
+  return {
+    heatInput: roundTo(heatInput, 2),
+    efficiency,
+    carbonEquivalent: null,
+    carbonEquivalentPcm: null,
+    carbonEquivalentCEN: null,
+    coolingTime_t85: null,
+    coolingTimeClamped: false,
+    coolingRate: null,
+    preheatTemp: null,
+    interpassTemp: { min: 20, max: 150 },
+    hazHardnessMax: null,
+    hazHardnessClamped: false,
+    crackingRisk: null,
+    hydrogenLevel: null,
+    recommendations,
+    recommendationCodes,
+  };
 }
 
 /**
@@ -180,8 +221,8 @@ function calculateHAZHardness(
 
   const HV_max = HV_base * coolingFactor;
 
-  // Clamp to the Yurioka model's calibrated range (150-700 HV). Stainless and cast-iron
-  // compositions push HV_base far past 700 (e.g. cast iron ≈ 4200), so a silent clamp renders
+  // Clamp to the Yurioka model's calibrated range (150-700 HV). Cast-iron
+  // compositions push HV_base far past 700 (≈ 4200), so a silent clamp renders
   // hardness flat across current/composition sweeps — report it so callers treat the value as
   // a bound, not a prediction.
   const value = Math.min(700, Math.max(150, roundTo(HV_max, 0)));
@@ -199,7 +240,12 @@ function calculateHAZHardness(
  * Both `coolingTime_t85` (model range 0.5-300 s) and `hazHardnessMax` (150-700 HV) are
  * clamped to their models' validity ranges; when that happens `coolingTimeClamped` /
  * `hazHardnessClamped` is set and the reported number is a boundary value, not a prediction
- * (at the 700 HV ceiling it is a lower bound — stainless and cast iron compositions hit it).
+ * (at the 700 HV ceiling it is a lower bound — cast iron compositions hit it).
+ *
+ * `crackingRisk` is graded on CEN at 0.35 / 0.40 / 0.50, edges of the weldability bands commonly given for
+ * CE (IIW). It ranks composition only; thickness, restraint and hydrogen decide whether a joint cracks.
+ *
+ * For `stainlessSteel` (austenitic) everything that rests on carbon-steel hardenability is null.
  *
  * @throws {RangeError} voltage, current, travelSpeed, or thickness is not positive
  */
@@ -234,6 +280,8 @@ export function weldHeat(input: WeldHeatInput): WeldHeatResult {
   // Heat Input: H = (V x I x 60 x eta) / (S x 1000) kJ/mm
   const heatInput = (voltage * current * 60 * efficiency) / (travelSpeed * 1000);
 
+  if (baseMetal === 'stainlessSteel') return austeniticStainlessResult(heatInput, efficiency);
+
   // Get composition (use input values or defaults)
   const defaultComp = TYPICAL_COMPOSITION[baseMetal];
   const C = input.carbon ?? defaultComp.C;
@@ -253,17 +301,16 @@ export function weldHeat(input: WeldHeatInput): WeldHeatResult {
   // CE_Pcm = C + Si/30 + (Mn+Cu+Cr)/20 + Ni/60 + Mo/15 + V/10 + 5B
   const carbonEquivalentPcm = C + Si / 30 + (Mn + Cu + Cr) / 20 + Ni / 60 + Mo / 15 + V / 10;
 
-  // Determine cracking risk based on both CE methods
-  const effectiveCE = C < 0.18 ? carbonEquivalentPcm : carbonEquivalent;
+  const carbonEquivalentCEN = carbonEquivalentYurioka(C, Mn, Cr, Mo, V, Ni, Cu, Si);
   let crackingRisk: CrackingRisk;
-  if (effectiveCE <= 0.35) crackingRisk = 'low';
-  else if (effectiveCE <= 0.40) crackingRisk = 'moderate';
-  else if (effectiveCE <= 0.50) crackingRisk = 'high';
+  if (carbonEquivalentCEN <= 0.35) crackingRisk = 'low';
+  else if (carbonEquivalentCEN <= 0.40) crackingRisk = 'moderate';
+  else if (carbonEquivalentCEN <= 0.50) crackingRisk = 'high';
   else crackingRisk = 'veryHigh';
 
   // Get preheat using AWS D1.1 method with CE and thickness interaction
   const preheatTemp = getPreheatTempAWS(carbonEquivalent, thickness, heatInput);
-  const interpassTemp = getInterpassTemp(baseMetal);
+  const interpassTemp = getInterpassTemp(baseMetal, preheatTemp);
 
   // Calculate cooling time t8/5
   const { value: coolingTime_t85, clamped: coolingTimeClamped } =
@@ -274,11 +321,12 @@ export function weldHeat(input: WeldHeatInput): WeldHeatResult {
   const { value: hazHardnessMax, clamped: hazHardnessClamped } =
     calculateHAZHardness(C, Mn, Cr, Mo, V, Ni, Si, coolingTime_t85);
 
-  // Determine hydrogen control level required
+  // Hydrogen the weld can tolerate. Steels below about 0.40 are not prone to hydrogen cracking only as long as
+  // low-hydrogen processes are used, so anything above the low grade already asks for some control.
   let hydrogenLevel: 'low' | 'medium' | 'high';
   if (carbonEquivalent > 0.50 || hazHardnessMax > 400 || crackingRisk === 'veryHigh') {
     hydrogenLevel = 'low'; // Must use low-hydrogen consumables
-  } else if (carbonEquivalent > 0.40 || hazHardnessMax > 350 || crackingRisk === 'high') {
+  } else if (carbonEquivalent > 0.40 || hazHardnessMax > 350 || crackingRisk !== 'low') {
     hydrogenLevel = 'medium';
   } else {
     hydrogenLevel = 'high'; // Standard consumables acceptable
@@ -334,13 +382,6 @@ export function weldHeat(input: WeldHeatInput): WeldHeatResult {
     recommendationCodes.push({ code: 'highHazHardness', params: { hazHardnessMax } });
   }
 
-  if (baseMetal === 'stainlessSteel') {
-    recommendations.push('Maintain low interpass temperature (<150°C) to prevent sensitization');
-    recommendationCodes.push({ code: 'stainlessInterpass', params: {} });
-    recommendations.push('Use matching filler metal with controlled ferrite content');
-    recommendationCodes.push({ code: 'stainlessFiller', params: {} });
-  }
-
   if (baseMetal === 'castIron') {
     recommendations.push('Use nickel-based filler metals (ENiFe-CI, ENi-CI)');
     recommendationCodes.push({ code: 'castIronNiFiller', params: {} });
@@ -355,6 +396,7 @@ export function weldHeat(input: WeldHeatInput): WeldHeatResult {
     efficiency,
     carbonEquivalent: roundTo(carbonEquivalent, 3),
     carbonEquivalentPcm: roundTo(carbonEquivalentPcm, 3),
+    carbonEquivalentCEN: roundTo(carbonEquivalentCEN, 3),
     coolingTime_t85: roundTo(coolingTime_t85, 1),
     coolingTimeClamped,
     coolingRate: roundTo(coolingRate, 1),

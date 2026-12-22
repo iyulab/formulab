@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `weldHeat()` returns `carbonEquivalentCEN`, Yurioka's carbon equivalent, which holds at any carbon content.
+
+### Changed
+
+- **Breaking:** `weldHeat()` grades `crackingRisk` on CEN instead of Pcm below 0.18 % C and CE (IIW) above it. Both
+  were read against the same limits although Pcm runs far lower, so the grade could jump from low to very high between
+  0.17 and 0.18 % C. Low-carbon steels with much alloying now grade higher. The limits stay 0.35 / 0.40 / 0.50.
+- **Breaking:** for `stainlessSteel` (austenitic) `weldHeat()` returns null for the carbon equivalents,
+  `coolingTime_t85`, `coolingRate`, `preheatTemp`, `hazHardnessMax`, `crackingRisk` and `hydrogenLevel`. The
+  carbon-steel formulas gave a carbon equivalent above 5, a very high cracking risk and a 300-350 °C preheat for a steel
+  that does not harden and needs none. New recommendation code `stainlessNoPreheat`.
+- `weldHeat()` asks for medium hydrogen control from the moderate grade up.
+
+### Fixed
+
+- `weldHeat()` no longer gives an interpass range below its own preheat range.
+
 ## [0.83.0] - 2026-12-22
 
 ### Added

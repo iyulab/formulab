@@ -674,6 +674,7 @@ export interface BeamModeShapeResult {
  * Weld Heat Types
  */
 export type WeldProcess = 'smaw' | 'gmaw' | 'gtaw' | 'saw';
+/** `stainlessSteel` means austenitic stainless (18Cr-10Ni type), which does not harden on cooling. */
 export type WeldBaseMetal = 'mildSteel' | 'lowAlloySteel' | 'stainlessSteel' | 'castIron';
 export type CrackingRisk = 'low' | 'moderate' | 'high' | 'veryHigh';
 
@@ -699,6 +700,7 @@ export type WeldRecommendationCode =
   | 'pwht'
   | 'highHazHardness'
   | 'hazHardnessCapped'
+  | 'stainlessNoPreheat'
   | 'stainlessInterpass'
   | 'stainlessFiller'
   | 'castIronNiFiller'
@@ -731,31 +733,37 @@ export interface WeldHeatInput {
   thickness: number;           // mm
 }
 
+/**
+ * The fields that rest on carbon-steel hardenability - the carbon equivalents, t8/5, preheat, HAZ hardness,
+ * cracking risk and hydrogen level - are null for `stainlessSteel`: austenitic stainless does not harden on
+ * cooling, so those formulas say nothing about it.
+ */
 export interface WeldHeatResult {
   heatInput: number;           // kJ/mm
   efficiency: number;          // 0-1
-  carbonEquivalent: number;    // CE (IIW)
-  carbonEquivalentPcm: number; // CE (Pcm) for low-alloy steels
-  coolingTime_t85: number;     // seconds - time to cool from 800°C to 500°C
+  carbonEquivalent: number | null;    // CE (IIW)
+  carbonEquivalentPcm: number | null; // CE (Pcm) for low-carbon steels
+  carbonEquivalentCEN: number | null; // CEN (Yurioka) - valid at any carbon content; crackingRisk is graded on it
+  coolingTime_t85: number | null;     // seconds - time to cool from 800°C to 500°C
   coolingTimeClamped: boolean; // true when raw t8/5 fell outside the model range (0.5-300 s) and
                                // coolingTime_t85 is the boundary value, not the prediction
-  coolingRate: number;         // °C/s - average cooling rate in critical range
+  coolingRate: number | null;  // °C/s - average cooling rate in critical range
   preheatTemp: {
     min: number;               // C
     max: number;               // C
     source: string;            // Reference standard used (human-readable, English)
     sourceCode: WeldPreheatSourceCode; // Stable code for i18n
-  };
-  interpassTemp: {
+  } | null;
+  interpassTemp: {             // never below preheatTemp
     min: number;               // C
     max: number;               // C
   };
-  hazHardnessMax: number;      // HV
+  hazHardnessMax: number | null; // HV
   hazHardnessClamped: boolean; // true when the Yurioka prediction fell outside the model range
                                // (150-700 HV) and hazHardnessMax is the boundary value — at the
-                               // 700 ceiling treat it as a lower bound (stainless/cast iron hit this)
-  crackingRisk: CrackingRisk;
-  hydrogenLevel: 'low' | 'medium' | 'high'; // Required hydrogen control
+                               // 700 ceiling treat it as a lower bound (cast iron hits this)
+  crackingRisk: CrackingRisk | null;
+  hydrogenLevel: 'low' | 'medium' | 'high' | null; // Hydrogen the weld can tolerate: 'low' = low-hydrogen consumables
   /** Human-readable English advice. */
   recommendations: string[];
   /** Machine-readable form of `recommendations`, parallel by index, for i18n. */

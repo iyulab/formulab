@@ -124,6 +124,72 @@ describe('weldHeat', () => {
     });
   });
 
+  describe('cracking risk scale (CEN)', () => {
+    const at = (over: object) => weldHeat({
+      process: 'gmaw', voltage: 28, current: 250, travelSpeed: 300, baseMetal: 'mildSteel', thickness: 10,
+      carbon: 0.18, manganese: 1.2, silicon: 0.2, ...over,
+    });
+
+    it('does not jump where the Pcm and IIW formulas change over', () => {
+      const below = at({ carbon: 0.179 });
+      const above = at({ carbon: 0.18 });
+      expect(below.crackingRisk).toBe(above.crackingRisk);
+      expect(above.carbonEquivalentCEN! - below.carbonEquivalentCEN!).toBeLessThan(0.005);
+    });
+
+    it('rises with carbon all the way', () => {
+      let last = 0;
+      for (let c = 0.02; c < 0.4; c += 0.01) {
+        const cen = at({ carbon: c }).carbonEquivalentCEN!;
+        expect(cen).toBeGreaterThan(last);
+        last = cen;
+      }
+    });
+
+    it('meets 2 Pcm - 0.092 at low carbon and CE (IIW) + 0.012 at higher carbon', () => {
+      const low = at({ carbon: 0.08, manganese: 1.5 });
+      expect(low.carbonEquivalentCEN).toBeCloseTo(2 * low.carbonEquivalentPcm! - 0.092, 1);
+      const high = at({ carbon: 0.25 });
+      expect(high.carbonEquivalentCEN).toBeCloseTo(high.carbonEquivalent! + 0.012, 2);
+    });
+
+    it('computes CEN by hand: C 0.18, Mn 1.2, Si 0.2 -> 0.380', () => {
+      // A = 0.75 + 0.25 tanh(1.2) = 0.9584; 0.18 + 0.9584 x (0.2/24 + 1.2/6) = 0.3797
+      expect(at({}).carbonEquivalentCEN).toBe(0.38);
+      expect(at({}).crackingRisk).toBe('moderate');
+    });
+  });
+
+  describe('austenitic stainless steel', () => {
+    const result = weldHeat({
+      process: 'gtaw', voltage: 12, current: 100, travelSpeed: 100, baseMetal: 'stainlessSteel', thickness: 30,
+    });
+
+    it('does not apply carbon-steel hardenability', () => {
+      expect(result).toMatchObject({
+        carbonEquivalent: null, carbonEquivalentPcm: null, carbonEquivalentCEN: null, coolingTime_t85: null,
+        preheatTemp: null, hazHardnessMax: null, crackingRisk: null, hydrogenLevel: null,
+      });
+      expect(result.recommendationCodes.map(r => r.code)).toEqual(['stainlessNoPreheat', 'stainlessInterpass', 'stainlessFiller']);
+      expect(result.recommendations).toHaveLength(result.recommendationCodes.length);
+    });
+
+    it('still reports heat input and the interpass limit', () => {
+      expect(result.heatInput).toBe(0.42);
+      expect(result.interpassTemp).toEqual({ min: 20, max: 150 });
+    });
+  });
+
+  it('never asks for an interpass temperature below the preheat', () => {
+    for (const baseMetal of ['mildSteel', 'lowAlloySteel', 'castIron'] as const) {
+      for (const thickness of [5, 20, 40, 60, 100]) {
+        const r = weldHeat({ process: 'gtaw', voltage: 12, current: 100, travelSpeed: 200, baseMetal, thickness });
+        expect(r.interpassTemp.min).toBeGreaterThanOrEqual(r.preheatTemp!.min);
+        expect(r.interpassTemp.max).toBeGreaterThanOrEqual(r.preheatTemp!.max);
+      }
+    }
+  });
+
   describe('preheat recommendations', () => {
     it('should recommend preheat for thick low alloy steel', () => {
       const result = weldHeat({
