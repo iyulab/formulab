@@ -271,7 +271,7 @@ describe('injectionCycle', () => {
         ejectionTemp: 100,
       })).toThrow(RangeError);
       // Ordered temperatures, but the melt barely above ejection: (8/π²)·45/40 = 0.91 < 1 gave a negative time.
-      expect(() => injectionCycle({ resin: 'custom', wallThickness: 2, shotWeight: 30, thermalDiffusivity: 0.12, meltTemp: 95, moldTemp: 50, ejectionTemp: 90 }))
+      expect(() => injectionCycle({ resin: 'custom', wallThickness: 2, shotWeight: 30, thermalDiffusivity: 0.12, meltTemp: 95, moldTemp: 50, ejectionTemp: 90, density: 1 }))
         .toThrow(RangeError);
     });
   });
@@ -328,7 +328,7 @@ describe('injectionCycle rejects inputs that would produce a non-finite result',
     expect(() => injectionCycle({ resin: 'abs', wallThickness: 3, shotWeight: 50, injectionRate: 0 })).toThrow(RangeError);
   });
   it('throws RangeError for zero custom density', () => {
-    expect(() => injectionCycle({ resin: 'custom', wallThickness: 3, shotWeight: 50, density: 0 })).toThrow(RangeError);
+    expect(() => injectionCycle({ resin: 'custom', wallThickness: 3, shotWeight: 50, thermalDiffusivity: 0.12, meltTemp: 230, moldTemp: 60, ejectionTemp: 100, density: 0 })).toThrow(RangeError);
   });
 
   describe('cooling time uses the full wall thickness (plate solution)', () => {
@@ -341,7 +341,7 @@ describe('injectionCycle rejects inputs that would produce a non-finite result',
       // mean excess temperature of a plate of thickness s: (8/π²) exp(−π² α t / s²) × (Tm − Tw)
       const s = 3;
       const a = 0.12;
-      const r = injectionCycle({ resin: 'custom', wallThickness: s, shotWeight: 50, thermalDiffusivity: a, meltTemp: 230, moldTemp: 60, ejectionTemp: 90 });
+      const r = injectionCycle({ resin: 'custom', wallThickness: s, shotWeight: 50, thermalDiffusivity: a, meltTemp: 230, moldTemp: 60, ejectionTemp: 90, density: 1 });
       const mean = 60 + (8 / Math.PI ** 2) * Math.exp((-(Math.PI ** 2) * a * r.coolingTime) / s ** 2) * 170;
       expect(mean).toBeCloseTo(90, 1);
     });
@@ -356,13 +356,21 @@ describe('injectionCycle rejects inputs that would produce a non-finite result',
 
 describe('injectionCycle coded refusals', () => {
   it('names the refused input and its bound', () => {
-    expect(() => injectionCycle({ resin: 'custom', wallThickness: 3, shotWeight: 50, density: 0 }))
+    expect(() => injectionCycle({ resin: 'custom', wallThickness: 3, shotWeight: 50, thermalDiffusivity: 0.12, meltTemp: 230, moldTemp: 60, ejectionTemp: 100, density: 0 }))
       .toThrow(expect.objectContaining({ code: 'parameter_out_of_range', parameter: 'density', exclusive_min: 0, got: 0 }));
-    expect(() => injectionCycle({ resin: 'custom', wallThickness: 2, shotWeight: 30, thermalDiffusivity: 0 }))
+    expect(() => injectionCycle({ resin: 'custom', wallThickness: 2, shotWeight: 30, thermalDiffusivity: 0, meltTemp: 230, moldTemp: 60, ejectionTemp: 100, density: 1 }))
       .toThrow(expect.objectContaining({ code: 'parameter_out_of_range', parameter: 'thermalDiffusivity', exclusive_min: 0, got: 0 }));
-    expect(() => injectionCycle({ resin: 'custom', wallThickness: 2, shotWeight: 30, meltTemp: 230, moldTemp: 100, ejectionTemp: 90 }))
+    expect(() => injectionCycle({ resin: 'custom', wallThickness: 2, shotWeight: 30, thermalDiffusivity: 0.12, meltTemp: 230, moldTemp: 100, ejectionTemp: 90, density: 1 }))
       .toThrow(expect.objectContaining({ code: 'parameter_out_of_range', parameter: 'ejectionTemp', exclusive_min: 100, got: 90 }));
-    expect(() => injectionCycle({ resin: 'custom', wallThickness: 2, shotWeight: 30, thermalDiffusivity: 0.12, meltTemp: 95, moldTemp: 50, ejectionTemp: 90 }))
+    expect(() => injectionCycle({ resin: 'custom', wallThickness: 2, shotWeight: 30, thermalDiffusivity: 0.12, meltTemp: 95, moldTemp: 50, ejectionTemp: 90, density: 1 }))
       .toThrow(expect.objectContaining({ code: 'parameter_out_of_range', parameter: 'meltTemp', got: 95 }));
+  });
+
+  it('refuses a custom resin with a property missing, naming it', () => {
+    const resin = { thermalDiffusivity: 0.12, meltTemp: 230, moldTemp: 60, ejectionTemp: 100, density: 1 };
+    for (const name of Object.keys(resin)) {
+      expect(() => injectionCycle({ resin: 'custom', wallThickness: 2, shotWeight: 30, ...resin, [name]: undefined }))
+        .toThrow(expect.objectContaining({ code: 'missing_option', parameter: name }));
+    }
   });
 });

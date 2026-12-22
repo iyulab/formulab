@@ -297,6 +297,23 @@ describe('vibration', () => {
       expect(result.materialProps.E).toBe(100);
       expect(result.materialProps.rho).toBe(5000);
     });
+
+    it('refuses a custom beam material with a property missing instead of answering for steel', () => {
+      const beam = { system: 'cantilever', material: 'custom', length: 500, crossSection: 'rectangular', width: 20, height: 10 } as const;
+      expect(() => vibration({ ...beam, youngsModulus: 70 }))
+        .toThrow(expect.objectContaining({ code: 'missing_option', parameter: 'density' }));
+      expect(() => vibration({ ...beam, density: 2700 }))
+        .toThrow(expect.objectContaining({ code: 'missing_option', parameter: 'youngsModulus' }));
+    });
+
+    it('asks a custom shaft only for its stiffness, and a spring-mass system for nothing', () => {
+      const shaft = { system: 'shaftDisk', material: 'custom', length: 500, crossSection: 'circular', diameter: 20, diskMass: 5, diskRadius: 100 } as const;
+      expect(() => vibration(shaft)).toThrow(expect.objectContaining({ code: 'missing_option', parameter: 'youngsModulus' }));
+      const byG = vibration({ ...shaft, shearModulus: 26 });
+      expect(byG.materialProps).toEqual({ G: 26 });
+      expect(vibration({ ...shaft, youngsModulus: 26 * 2.6 }).frequencies).toEqual(byG.frequencies);
+      expect(vibration({ system: 'springMass', material: 'custom', springConstant: 1000, mass: 1 }).materialProps).toEqual({});
+    });
   });
 
   describe('edge cases', () => {

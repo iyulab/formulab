@@ -186,6 +186,7 @@ export type PressOperation = 'blanking' | 'bending' | 'drawing' | 'combined';
 export type BendType = 'air' | 'bottoming' | 'coining';
 
 export interface PressTonnageInput {
+  /** `combined` adds up the steps whose own dimension (cuttingPerimeter, bendLength, punchDiameter) is above 0. */
   operation: PressOperation;
   thickness: number;        // mm
   tensileStrength: number;  // MPa
@@ -206,9 +207,6 @@ export interface PressTonnageInput {
   frictionCoefficient?: number; // 0.05-0.15, default 0.1
   blankHolderPressure?: number; // MPa (2-5 MPa typical)
   dieRadius?: number;       // mm (die corner radius)
-  reductionPercent?: number; // % reduction per draw (for multi-draw)
-  // Combined (array of operations)
-  operations?: PressOperation[];
 }
 
 export interface PressTonnageResult {
@@ -217,7 +215,8 @@ export interface PressTonnageResult {
   drawingForce: number;     // kN
   blankHolderForce: number; // kN
   totalForce: number;       // kN
-  recommendedPress: number; // tons (with safety factor)
+  requiredTonnage: number;  // metric tons-force: totalForce × safety factor, before rounding up to a press size
+  recommendedPress: number; // requiredTonnage rounded up to the next 10 t
   drawRatio: number;        // Actual d/D ratio used
   numberOfDraws: number;    // Estimated draws needed
   breakdown: {
@@ -644,9 +643,10 @@ export interface VibrationResult {
   momentOfInertia: number;             // mm4 (I, bending) — meaningful for cantilever/simplySupported
   polarMomentOfInertia?: number;       // mm4 (J, torsion) — populated only for system === 'shaftDisk'
   crossSectionalArea: number;  // mm2
+  /** The properties used; for a custom material, those the caller gave (G = E / 2.6 when only E is). */
   materialProps: {
-    E: number;                 // GPa
-    rho: number;               // kg/m3
+    E?: number;                // GPa
+    rho?: number;              // kg/m3
     G?: number;                // GPa
   };
 }

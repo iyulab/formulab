@@ -180,7 +180,7 @@ function estimateNumberOfDraws(
  *   dimension (blanking: cuttingPerimeter, bending: bendLength, drawing: punchDiameter); a combined
  *   operation has a negative cuttingPerimeter, bendLength or punchDiameter (0 = step not included);
  *   the blank diameter (given, or derived as punchDiameter / drawRatio) does not exceed the punch
- *   diameter; or operation is 'combined' but no operations array is provided
+ *   diameter; or a combined operation has no step (none of the three dimensions is above 0)
  */
 export function pressTonnage(input: PressTonnageInput): PressTonnageResult {
   requireFinite('pressTonnage', input);
@@ -272,9 +272,10 @@ export function pressTonnage(input: PressTonnageInput): PressTonnageResult {
       });
     }
   }
-  // Combined operation requires an explicit operations array
-  if (operation === 'combined' && !input.operations) {
-    throw inputRangeError('operations is required for combined operation', { code: 'missing_option', parameter: 'operations' });
+  if (operation === 'combined' && !(cuttingPerimeter > 0 || bendLength > 0 || punchDiameter > 0)) {
+    throw inputRangeError('a combined operation needs a cuttingPerimeter, bendLength or punchDiameter above 0', {
+      code: 'missing_option', parameter: 'cuttingPerimeter',
+    });
   }
 
   let blankingForce = 0;
@@ -283,7 +284,6 @@ export function pressTonnage(input: PressTonnageInput): PressTonnageResult {
   let blankHolderForce = 0;
   let actualDrawRatio = 0;
   let numberOfDraws = 1;
-  const breakdown: { operation: string; force: number }[] = [];
   const notes = new Notes();
 
   // Calculate blanking force
@@ -291,10 +291,6 @@ export function pressTonnage(input: PressTonnageInput): PressTonnageResult {
     // P = L × t × τ (shear strength)
     // Result in N, convert to kN
     blankingForce = (cuttingPerimeter * thickness * shearStrength) / 1000;
-
-    if (operation === 'blanking') {
-      breakdown.push({ operation: 'blanking', force: roundTo(blankingForce, 2) });
-    }
   }
 
   // Calculate bending force
@@ -303,10 +299,6 @@ export function pressTonnage(input: PressTonnageInput): PressTonnageResult {
     const k = BEND_COEFFICIENT[bendType];
     // Result in N, convert to kN
     bendingForce = (k * bendLength * thickness * thickness * tensileStrength) / (dieOpening * 1000);
-
-    if (operation === 'bending') {
-      breakdown.push({ operation: 'bending', force: roundTo(bendingForce, 2) });
-    }
   }
 
   // Calculate drawing force with enhanced formula
@@ -375,24 +367,25 @@ export function pressTonnage(input: PressTonnageInput): PressTonnageResult {
         });
       }
     }
-
-    if (operation === 'drawing') {
-      breakdown.push({ operation: 'drawing', force: roundTo(drawingForce, 2) });
-      if (blankHolderForce > 0) {
-        breakdown.push({ operation: 'blankHolder', force: roundTo(blankHolderForce, 2) });
-      }
-    }
   }
 
   // Calculate total force (blank holder adds to drawing force requirement)
   const totalForce = blankingForce + bendingForce + drawingForce + blankHolderForce;
 
+  // What the job is made of, in the order the steps run.
+  const breakdown = [
+    { operation: 'blanking', force: blankingForce },
+    { operation: 'bending', force: bendingForce },
+    { operation: 'drawing', force: drawingForce },
+    { operation: 'blankHolder', force: blankHolderForce },
+  ].filter((step) => step.force > 0).map((step) => ({ ...step, force: roundTo(step.force, 2) }));
+
   // Calculate recommended press tonnage
   // Force in kN, convert to tons (1 ton = 9.80665 kN)
   // Apply safety factor and round up to nearest 10 tons
   const forceInTons = totalForce / 9.80665;
-  const withSafety = forceInTons * safetyFactor;
-  const recommendedPress = Math.ceil(withSafety / 10) * 10;
+  const requiredTonnage = forceInTons * safetyFactor;
+  const recommendedPress = Math.ceil(requiredTonnage / 10) * 10;
 
   return {
     blankingForce: roundTo(blankingForce, 2),
@@ -400,6 +393,7 @@ export function pressTonnage(input: PressTonnageInput): PressTonnageResult {
     drawingForce: roundTo(drawingForce, 2),
     blankHolderForce: roundTo(blankHolderForce, 2),
     totalForce: roundTo(totalForce, 2),
+    requiredTonnage: roundTo(requiredTonnage, 2),
     recommendedPress,
     drawRatio: roundTo(actualDrawRatio, 3),
     numberOfDraws,

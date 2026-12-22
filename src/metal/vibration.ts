@@ -8,14 +8,41 @@ interface MaterialVibrationProps {
   G: number;    // GPa (shear modulus)
 }
 
-const VIBRATION_MATERIALS: Record<VibrationMaterial, MaterialVibrationProps> = {
+const VIBRATION_MATERIALS: Record<Exclude<VibrationMaterial, 'custom'>, MaterialVibrationProps> = {
   steel: { E: 200, rho: 7850, G: 79 },
   stainless: { E: 193, rho: 8000, G: 77 },
   aluminum: { E: 69, rho: 2700, G: 26 },
   copper: { E: 120, rho: 8930, G: 45 },
   titanium: { E: 105, rho: 4500, G: 42 },
-  custom: { E: 200, rho: 7850, G: 79 },
 };
+
+/** A property a custom material must state for this system: a missing one has no value to stand in for it. */
+function requireProperty(name: 'youngsModulus' | 'density', value: number | undefined): number {
+  if (value === undefined) {
+    throw inputRangeError(`${name} is required for a custom material`, { code: 'missing_option', parameter: name });
+  }
+  return value;
+}
+
+/**
+ * The properties a custom material needs depend on the system: a beam bends with E and rho, a shaft twists with G
+ * (given, or E / 2.6 for a Poisson ratio of 0.3), a spring-mass system uses none.
+ */
+function customProperties(input: VibrationInput): Partial<MaterialVibrationProps> {
+  const { system, youngsModulus, density, shearModulus } = input;
+  if (system === 'cantilever' || system === 'simplySupported') {
+    requireProperty('youngsModulus', youngsModulus);
+    requireProperty('density', density);
+  }
+  const G = shearModulus ?? (system === 'shaftDisk' || youngsModulus !== undefined
+    ? requireProperty('youngsModulus', youngsModulus) / 2.6
+    : undefined);
+  return {
+    ...(youngsModulus !== undefined && { E: youngsModulus }),
+    ...(density !== undefined && { rho: density }),
+    ...(G !== undefined && { G }),
+  };
+}
 
 /** Characteristic values lambda_n for cantilever beam (first 3 modes) */
 const CANTILEVER_LAMBDA = [1.875104, 4.694091, 7.854757];
@@ -44,6 +71,8 @@ const simplySuportedLambda = (n: number): number => n * Math.PI;
  *   crossSectionalArea in mm²
  * @throws RangeError if a required geometry or system parameter is not positive,
  *   if a custom youngsModulus, density or shearModulus is given and not positive,
+ *   if a custom material lacks youngsModulus or density for a beam, or both shearModulus and
+ *   youngsModulus for a shaft,
  *   or if innerDiameter is not less than outerDiameter for a hollow section
  */
 export function vibration(input: VibrationInput): VibrationResult {
@@ -66,15 +95,9 @@ export function vibration(input: VibrationInput): VibrationResult {
   }
 
   // Get material properties
-  const props = material === 'custom' && input.youngsModulus && input.density
-    ? {
-        E: input.youngsModulus,
-        rho: input.density,
-        G: input.shearModulus ?? (input.youngsModulus / 2.6),
-      }
-    : VIBRATION_MATERIALS[material];
-
-  const materialProps = { E: props.E, rho: props.rho, G: props.G };
+  const materialProps: Partial<MaterialVibrationProps> = material === 'custom'
+    ? customProperties(input)
+    : { ...VIBRATION_MATERIALS[material] };
 
   // Spring-mass system (simple case)
   if (system === 'springMass') {
@@ -181,12 +204,9 @@ export function vibration(input: VibrationInput): VibrationResult {
 
   // Convert units for calculation
   // E: GPa -> Pa = 10^9, L: mm -> m = 10^-3, I: mm4 -> m4 = 10^-12, A: mm2 -> m2 = 10^-6
-  const E_Pa = props.E * 1e9;
-  const rho_kgm3 = props.rho;
   const L_m = L / 1000;
   const I_m4 = I * 1e-12;
   const A_m2 = A * 1e-6;
-  const G_Pa = props.G * 1e9;
   const J_m4 = J * 1e-12;
 
   const frequencies: FrequencyMode[] = [];
@@ -206,6 +226,7 @@ export function vibration(input: VibrationInput): VibrationResult {
         code: 'parameter_out_of_range', parameter: 'diskRadius', exclusive_min: 0, got: input.diskRadius ?? 0,
       });
     }
+    const G_Pa = (materialProps.G ?? NaN) * 1e9; // customProperties() has required it
     const Ip = 0.5 * diskMass * Math.pow(diskRadius, 2); // kg-m2
     const omega = Math.sqrt((G_Pa * J_m4) / (L_m * Ip));
     const freq = omega / (2 * Math.PI);
@@ -218,7 +239,8 @@ export function vibration(input: VibrationInput): VibrationResult {
   } else {
     // Transverse beam vibration
     // fn = (lambda_n^2 / 2piL^2) x sqrt(EI / rhoA)
-    const factor = Math.sqrt((E_Pa * I_m4) / (rho_kgm3 * A_m2));
+    const E_Pa = (materialProps.E ?? NaN) * 1e9; // customProperties() has required both
+    const factor = Math.sqrt((E_Pa * I_m4) / ((materialProps.rho ?? NaN) * A_m2));
     const lambdas = system === 'cantilever'
       ? CANTILEVER_LAMBDA
       : [1, 2, 3].map(simplySuportedLambda);

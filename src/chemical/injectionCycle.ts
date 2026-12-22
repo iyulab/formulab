@@ -95,7 +95,8 @@ const RESIN_PROPERTIES: Record<Exclude<ResinType, 'custom'>, ResinProperties> = 
  * @returns Cycle time breakdown and total
  * @throws RangeError if wallThickness or shotWeight is not greater than 0, moldOpenCloseTime or
  *   ejectionTime is negative, the resin density is
- *   not greater than 0, or injectionRate is given and not greater than 0
+ *   not greater than 0, injectionRate is given and not greater than 0, or a custom resin lacks one of
+ *   thermalDiffusivity, meltTemp, moldTemp, ejectionTemp and density
  */
 export function injectionCycle(input: InjectionCycleInput): InjectionCycleResult {
   requireFinite('injectionCycle', input);
@@ -136,12 +137,20 @@ export function injectionCycle(input: InjectionCycleInput): InjectionCycleResult
   // Get resin properties
   let props: ResinProperties;
   if (resin === 'custom') {
+    // A custom resin is what the caller states; a missing property has no value to stand in for it.
+    const given = (name: keyof ResinProperties): number => {
+      const value = input[name];
+      if (value === undefined) {
+        throw inputRangeError(`${name} is required for a custom resin`, { code: 'missing_option', parameter: name });
+      }
+      return value;
+    };
     props = {
-      thermalDiffusivity: input.thermalDiffusivity ?? 0.12,
-      meltTemp: input.meltTemp ?? 230,
-      moldTemp: input.moldTemp ?? 60,
-      ejectionTemp: input.ejectionTemp ?? 100,
-      density: input.density ?? 1.0,
+      thermalDiffusivity: given('thermalDiffusivity'),
+      meltTemp: given('meltTemp'),
+      moldTemp: given('moldTemp'),
+      ejectionTemp: given('ejectionTemp'),
+      density: given('density'),
     };
   } else {
     props = RESIN_PROPERTIES[resin];

@@ -250,13 +250,25 @@ describe('pressTonnage', () => {
   });
 
   describe('combined operation', () => {
-    it('throws without explicit operations array', () => {
-      expect(() => pressTonnage({
-        operation: 'combined',
-        thickness: 2,
-        tensileStrength: 400,
-        shearStrength: 300,
-      })).toThrow(expect.objectContaining({ code: 'missing_option', parameter: 'operations' }));
+    const sheet = { thickness: 2, tensileStrength: 400, shearStrength: 300 };
+
+    it('refuses a job with no step', () => {
+      expect(() => pressTonnage({ operation: 'combined', ...sheet }))
+        .toThrow(expect.objectContaining({ code: 'missing_option', parameter: 'cuttingPerimeter' }));
+    });
+
+    it('adds up the steps that have a dimension and lists each of them', () => {
+      const blank = pressTonnage({ operation: 'blanking', ...sheet, cuttingPerimeter: 200 });
+      const bend = pressTonnage({ operation: 'bending', ...sheet, bendLength: 100 });
+      const both = pressTonnage({ operation: 'combined', ...sheet, cuttingPerimeter: 200, bendLength: 100, punchDiameter: 0 });
+      expect(both.totalForce).toBeCloseTo(blank.totalForce + bend.totalForce, 1);
+      expect(both.breakdown).toEqual([...blank.breakdown, ...bend.breakdown]);
+    });
+
+    it('lists the draw and its blank holder too', () => {
+      const all = pressTonnage({ operation: 'combined', ...sheet, cuttingPerimeter: 200, bendLength: 100, punchDiameter: 50, blankDiameter: 90 });
+      expect(all.breakdown.map((step) => step.operation)).toEqual(['blanking', 'bending', 'drawing', 'blankHolder']);
+      expect(all.breakdown.reduce((sum, step) => sum + step.force, 0)).toBeCloseTo(all.totalForce, 1);
     });
   });
 
@@ -275,6 +287,8 @@ describe('pressTonnage', () => {
       // With safety: 19.2 × 1.25 = 24 tons
       // Round up to 30 tons
       expect(result.recommendedPress).toBe(30);
+      // 188.496 / 9.80665 × 1.25
+      expect(result.requiredTonnage).toBeCloseTo(24.03, 2);
     });
 
     it('rounds up to nearest 10 tons', () => {

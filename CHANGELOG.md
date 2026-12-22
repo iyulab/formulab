@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `pressTonnage()` returns `requiredTonnage`, the total force with the safety factor in metric tons-force before it is
+  rounded up to a press size - what to compare an existing press with. `recommendedPress` alone calls a 45 t press too
+  small for a 42 t job.
+
+### Changed
+
+- **Breaking:** `vibration()` and `injectionCycle()` refuse a custom material that lacks a property the calculation uses
+  (`missing_option`, naming the property). `vibration()` used to drop what was given and answer for steel, and
+  `injectionCycle()` filled the gap with values close to ABS; neither said so. A custom beam needs `youngsModulus` and
+  `density`, a custom shaft `shearModulus` or `youngsModulus`, a custom resin all five properties.
+- **Breaking:** `vibration()` reports in `materialProps` only what a custom material states, so `E` and `rho` are optional.
+- **Breaking:** `pressTonnage()` no longer takes `operations` or `reductionPercent`; neither was ever used in the
+  calculation. A combined operation adds up the steps whose dimension is above 0, as before - remove the two fields. A
+  combined operation with no such step is refused instead of answering 0.
+
+### Fixed
+
+- `pressTonnage()` lists the steps of a combined operation in `breakdown`; it was empty.
+
 ## [0.82.0] - 2026-12-15
 
 ### Added
