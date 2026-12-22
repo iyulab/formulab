@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.83.0] - 2026-12-22
+
 ### Added
 
 - `palletStack()` says what keeps a pallet empty: `emptyBecause` is `height`, `footprint` or `weight` when `totalBoxes`
