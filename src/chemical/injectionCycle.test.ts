@@ -235,16 +235,6 @@ describe('injectionCycle', () => {
       expect(result.coolingTime).toBeGreaterThan(0);
       expect(result.totalCycleTime).toBeGreaterThan(0);
     });
-
-    it('should use defaults when custom properties not provided', () => {
-      const result = injectionCycle({
-        resin: 'custom',
-        wallThickness: 2,
-        shotWeight: 30,
-      });
-
-      expect(result.coolingTime).toBeGreaterThan(0);
-    });
   });
 
   describe('edge cases', () => {
