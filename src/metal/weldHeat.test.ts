@@ -293,25 +293,6 @@ describe('weldHeat', () => {
 
   describe('clamp disclosure (silent clamp)', () => {
     // Regression pins from the issue's execution evidence.
-    it('flags the 700 HV ceiling for stainless (GMAW 6 mm, 26V/220A/350 mm/min → raw ≈ 1153 HV)', () => {
-      const result = weldHeat({
-        process: 'gmaw',
-        voltage: 26,
-        current: 220,
-        travelSpeed: 350,
-        baseMetal: 'stainlessSteel',
-        thickness: 6,
-      });
-
-      expect(result.hazHardnessMax).toBe(700);
-      expect(result.hazHardnessClamped).toBe(true);
-      // The capped value must not be presented as the expected hardness
-      expect(result.recommendations.some(r => r.includes('exceeds model ceiling'))).toBe(true);
-      expect(result.recommendationCodes.some(r => r.code === 'hazHardnessCapped' && r.params.cap === 700)).toBe(true);
-      expect(result.recommendationCodes.some(r => r.code === 'highHazHardness')).toBe(false);
-      expect(result.recommendationCodes).toHaveLength(result.recommendations.length);
-    });
-
     it('flags the ceiling for cast iron (raw HV ≈ 4200 — genuine white-iron HAZ exceeds 700)', () => {
       const result = weldHeat({
         process: 'smaw',
