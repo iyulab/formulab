@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.85.0] - 2026-12-23
+
+### Added
+
+- `kFactorDin6935()` gives the K-factor of a bent flat steel part from its inside radius and thickness (DIN 6935:2010-01,
+  equation 3), to pass to `bendAllowance()` or `flatPattern()` instead of the constant per-material default. It refuses a
+  radius below `DIN_6935_MIN_RADIUS_RATIO` (about 0.05) x thickness, where the equation puts the neutral axis outside
+  the sheet.
+
 ## [0.84.0] - 2026-12-23
 
 ### Added
