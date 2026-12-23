@@ -51,6 +51,17 @@ export interface MinBendRadiusDin6935Result {
   nextSizeUpApplied: boolean;
 }
 
+export interface KFactorDin6935Input {
+  thickness: number;                            // any length unit, the same for both
+  insideRadius: number;
+}
+
+export interface KFactorDin6935Result {
+  kFactor: number;                              // neutral axis as a fraction of thickness (k / 2), as `bendAllowance` takes it
+  correctionFactor: number;                     // the standard's own k, a fraction of half the thickness
+  radiusRatio: number;                          // insideRadius / thickness
+}
+
 /** Aluminium alloys whose bend-radius row is transcribed from the Aluminum Association table. */
 export type AluminumBendAlloy = '5052' | '6061';
 

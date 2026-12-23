@@ -19,6 +19,8 @@ export type {
   MinBendRadiusBasis,
   MinBendRadiusDin6935Input,
   MinBendRadiusDin6935Result,
+  KFactorDin6935Input,
+  KFactorDin6935Result,
   SpringbackInput,
   SpringbackResult,
   FlatPatternInput,
@@ -157,6 +159,7 @@ export { isMetalWeightInput, isBoltInput } from './guards.js';
 export { metalWeight } from './metalWeight.js';
 export { bendAllowance } from './bendAllowance.js';
 export { minBendRadiusDin6935, DIN_6935_MAX_THICKNESS } from './minBendRadius.js';
+export { kFactorDin6935, DIN_6935_MIN_RADIUS_RATIO } from './kFactorDin6935.js';
 export {
   minBendRadiusAluminum,
   ALUMINUM_BEND_MAX_THICKNESS,
