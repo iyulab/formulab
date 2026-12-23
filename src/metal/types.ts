@@ -196,6 +196,19 @@ export interface KFactorReverseRangeResult {
 export type PressOperation = 'blanking' | 'bending' | 'drawing' | 'combined';
 export type BendType = 'air' | 'bottoming' | 'coining';
 
+/** Sheet materials `sheetStrength()` tabulates. `aluminumSoft` / `aluminumHard` are commercially pure aluminium (1xxx). */
+export type SheetStrengthMaterial =
+  | 'coldRolledSteel'
+  | 'stainlessSteel'
+  | 'aluminumSoft'
+  | 'aluminumHard'
+  | 'aluminum6061T6';
+
+export interface SheetStrengthResult {
+  shearStrength: number;    // MPa
+  tensileStrength: number;  // MPa
+}
+
 export interface PressTonnageInput {
   /** `combined` adds up the steps whose own dimension (cuttingPerimeter, bendLength, punchDiameter) is above 0. */
   operation: PressOperation;

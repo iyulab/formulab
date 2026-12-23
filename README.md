@@ -13,7 +13,7 @@ A comprehensive collection of engineering formulas and calculations for manufact
 
 ## Features
 
-- **218 industrial calculations + 8 type guards** — OEE, Cpk, SPC control charts, Gage R&R, Weibull, metal weight, CNC machining, GD&T, pipe flow, CBM, NIOSH lifting, PMV/PPD, arc flash, battery SOH, GHG emissions, PID tuning, and more
+- **219 industrial calculations + 8 type guards** — OEE, Cpk, SPC control charts, Gage R&R, Weibull, metal weight, CNC machining, GD&T, pipe flow, CBM, NIOSH lifting, PMV/PPD, arc flash, battery SOH, GHG emissions, PID tuning, and more
 - **15 specialized domains** — Quality, Metal, Chemical, Electronics, Construction, Automotive, Logistics, Energy, Safety, Food, Utility, Battery, Environmental, Machining, Industrial Engineering
 - **Zero dependencies** — Lightweight and fast
 - **TypeScript first** — Full type definitions included
@@ -31,7 +31,7 @@ A comprehensive collection of engineering formulas and calculations for manufact
 | Domain | Functions | Golden Tests | Key References |
 |--------|-----------|-------------|----------------|
 | Quality | 25 | oee, cpk, controlChart, gageRR | ISO 22400-2, AIAG/ASTM E2587, JIPM, AIAG MSA, ISO 7870-3, ISO 7870-5 |
-| Metal | 36 | metalWeight, flangeSpec, pipeSpec, pressFit, spring, weldStrength, tolerance, welding | Machinery's Handbook, ASME B36.10/B16.5, ISO 286, AWS A5 series |
+| Metal | 37 | metalWeight, flangeSpec, pipeSpec, pressFit, spring, weldStrength, tolerance, welding | Machinery's Handbook, ASME B36.10/B16.5, ISO 286, AWS A5 series |
 | Logistics | 21 | cbm | Physical formula |
 | Safety | 14 | nioshLifting | NIOSH 94-110, ISO 7730, IEEE 1584, OSHA |
 | Chemical | 13 | pid, reliefValve | Darcy-Weisbach, Fourier, API 520, ISA |
@@ -231,6 +231,7 @@ import { metalWeight, bendAllowance, cutting, bearing } from 'formulab/metal';
 | `kFactorReverse()` | K-factor reverse engineering |
 | `kFactorDin6935()` | K-factor of a steel bend from radius and thickness (DIN 6935) |
 | `pressTonnage()` | Press brake tonnage |
+| `sheetStrength()` | Shear and tensile strength of press-shop sheet |
 | `bearing()` | L10 bearing life calculation |
 | `bolt()` | Bolt torque and preload |
 | `cutting()` | Cutting speed, feed rate, RPM |

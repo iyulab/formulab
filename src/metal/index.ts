@@ -21,6 +21,8 @@ export type {
   MinBendRadiusDin6935Result,
   KFactorDin6935Input,
   KFactorDin6935Result,
+  SheetStrengthMaterial,
+  SheetStrengthResult,
   SpringbackInput,
   SpringbackResult,
   FlatPatternInput,
@@ -170,6 +172,7 @@ export { springback } from './springback.js';
 export { flatPattern } from './flatPattern.js';
 export { kFactorReverse, kFactorReverseRange } from './kFactorReverse.js';
 export { pressTonnage } from './pressTonnage.js';
+export { sheetStrength } from './sheetStrength.js';
 export { bearing } from './bearing.js';
 export { bolt, getKFactor, getStandardPitch } from './bolt.js';
 export { cutting } from './cutting.js';
