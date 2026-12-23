@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.86.0] - 2026-12-23
+
+### Added
+
+- `sheetStrength()` gives the shear and tensile strength of common press-shop sheet (cold-rolled steel, stainless steel,
+  soft and hard pure aluminium, 6061-T6) with its published source, to pass to `pressTonnage()`. Where the source prints
+  a range it returns the upper end; the cold-rolled steel shear strength is the source's minimum.
+
+### Changed
+
+- **Breaking:** `pressTonnage()` takes bottoming as 5 times and coining as 10 times the air bending force, the method
+  factors a press brake maker publishes. It took 2.3 and 6 times, which undersized the press. Air bending is unchanged.
+
 ## [0.85.0] - 2026-12-23
 
 ### Added
