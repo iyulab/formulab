@@ -3,13 +3,18 @@ import type { PressTonnageInput, PressTonnageResult, BendType } from './types.js
 import { inputRangeError } from '../errors.js';
 import { Notes } from '../diagnostics.js';
 
+/** Air bending coefficient K in F = K L t^2 UTS / W, for a die opening of 8 x the thickness. */
+const AIR_BEND_COEFFICIENT = 1.33;
+
 /**
- * Bend force coefficient by bend type
+ * Bend force coefficient by bend type. Bottoming and coining are multiples of air bending: 5 and 10, the
+ * method factors Bystronic publishes ("How to Calculate Press Brake Tonnage": "5.0+ for bottom bending, 10.0+ for
+ * coining and 1.0 for air bending"). Both are where the published range starts - the real force can be higher.
  */
 const BEND_COEFFICIENT: Record<BendType, number> = {
-  air: 1.33,
-  bottoming: 3.0,
-  coining: 8.0,
+  air: AIR_BEND_COEFFICIENT,
+  bottoming: 5 * AIR_BEND_COEFFICIENT,
+  coining: 10 * AIR_BEND_COEFFICIENT,
 };
 
 /**
@@ -163,7 +168,8 @@ function estimateNumberOfDraws(
  * Calculate press tonnage for various sheet metal operations.
  *
  * Blanking Force: P = perimeter × thickness × shearStrength
- * Bending Force: P = (K × length × thickness² × tensileStrength) / dieOpening
+ * Bending Force: P = (K × length × thickness² × tensileStrength) / dieOpening, K = 1.33 for air bending,
+ *   5 times that for bottoming and 10 times for coining
  * Drawing Force: Siebel formula with friction, bending effects
  * Blank Holder Force: F_bh = π/4 × (D² - d²) × p_bh
  *

@@ -61,7 +61,7 @@ describe('pressTonnage', () => {
     });
 
     it('calculates bottoming bending force', () => {
-      // K = 3.0 for bottoming
+      // Method factor 5 on the air bending K = 1.33
       const result = pressTonnage({
         operation: 'bending',
         thickness: 2,
@@ -72,12 +72,12 @@ describe('pressTonnage', () => {
         bendType: 'bottoming',
       });
 
-      // Force = (3.0 × 500 × 2² × 400) / (16 × 1000) = 150 kN
-      expect(result.bendingForce).toBeCloseTo(150, 0);
+      // Force = (5 × 1.33 × 500 × 2² × 400) / (16 × 1000) = 332.5 kN
+      expect(result.bendingForce).toBeCloseTo(332.5, 1);
     });
 
     it('calculates coining bending force', () => {
-      // K = 8.0 for coining
+      // Method factor 10 on the air bending K = 1.33
       const result = pressTonnage({
         operation: 'bending',
         thickness: 1,
@@ -88,8 +88,8 @@ describe('pressTonnage', () => {
         bendType: 'coining',
       });
 
-      // Force = (8.0 × 200 × 1² × 400) / (8 × 1000) = 80 kN
-      expect(result.bendingForce).toBeCloseTo(80, 0);
+      // Force = (10 × 1.33 × 200 × 1² × 400) / (8 × 1000) = 133 kN
+      expect(result.bendingForce).toBeCloseTo(133, 1);
     });
   });
 
