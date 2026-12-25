@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.87.0] - 2026-12-26
+
+### Changed
+
+- **Breaking:** `controlChart()` and `movingAverageRangeChart()` return `inControl` instead of `processCapable`. The value
+  is the same - no point outside its limits. Neither function takes a specification, so neither can say whether the
+  process is capable; use `cpk()` or `ppk()`.
+- **Breaking:** `dpmo()` returns `sigmaLevelShifted` instead of `sigmaLevel`. It includes the conventional 1.5σ shift,
+  while `sigmaLevel` of `cpk()` and `ppk()` is three times the index without a shift: 2700 DPMO gives 4.28 here, and the
+  same centred process gives 3 there.
+- `controlChart()`, `movingAverageRangeChart()`, `acceptanceControlChart()`, `cmk()`, `gageRR()`, `weibull()` and
+  `conformityDecision()` keep at least five significant digits of the spread of the data in the values they return.
+  Results that needed no more than the former fixed number of decimals are unchanged.
+
+### Fixed
+
+- `controlChart()` and `movingAverageRangeChart()` compared points with limits already rounded to four decimals, so the
+  answer depended on the unit: readings in control in mm were flagged out of control in m. They compare unrounded limits.
+- `conformityDecision()` compared with limits rounded to nine decimals, which decided wrongly for values in very small
+  units.
+
 ## [0.86.0] - 2026-12-23
 
 ### Added
