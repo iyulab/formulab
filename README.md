@@ -50,7 +50,7 @@ A comprehensive collection of engineering formulas and calculations for manufact
 > See each function's JSDoc for specific references.
 >
 > **Construction note**: only `momentOfInertia()` cites AISC/Timoshenko/Roark's directly; the
-> domain's other 14 functions are self-evident geometry/statics (no external standard needed) or
+> domain's other functions are self-evident geometry/statics (no external standard needed) or
 > already carry their own "convention, not a code limit" disclosure (`concreteMix`, `stair`) —
 > the "Key References" column above described the whole domain, not each function.
 
@@ -182,7 +182,7 @@ console.log(volume.totalCbm); // 0.96 m³
 
 ## Domains
 
-### Quality & Production (24 functions)
+### Quality & Production
 
 ```typescript
 import { oee, cpk, taktTime, dpmo, controlChart, movingAverageRangeChart, acceptanceControlChart, gageRR, weibull } from 'formulab/quality';
@@ -216,7 +216,7 @@ import { oee, cpk, taktTime, dpmo, controlChart, movingAverageRangeChart, accept
 | `cpkToOccurrence()` | Cpk → PFMEA occurrence rating via the AIAG-VDA 2019 alternative occurrence table (incidents per 1,000) |
 | `nelsonRules()` | SPC Nelson rules (8 control-chart tests) |
 
-### Metal & Machining (37 functions)
+### Metal & Machining
 
 ```typescript
 import { metalWeight, bendAllowance, cutting, bearing } from 'formulab/metal';
@@ -263,7 +263,7 @@ import { metalWeight, bendAllowance, cutting, bearing } from 'formulab/metal';
 | `getMetricSizes()` | Metric thread size list |
 | `getUnifiedSizes()` | Unified (UNC/UNF) thread size list |
 
-### Chemical & Process (15 functions)
+### Chemical & Process
 
 ```typescript
 import { dilution, concentration, ph, reactor, pipeFlow, heatTransfer, flowControl, pid } from 'formulab/chemical';
@@ -285,7 +285,7 @@ import { dilution, concentration, ph, reactor, pipeFlow, heatTransfer, flowContr
 | `pid()` | PID controller tuning (Z-N / Cohen-Coon) |
 | `pidStepResponse()` | Closed-loop setpoint step response of a PID loop on a first-order-plus-dead-time process |
 
-### Electronics & SMT (13 functions)
+### Electronics & SMT
 
 ```typescript
 import { traceWidth, solderPaste, resistorDecode, ohmsLaw } from 'formulab/electronics';
@@ -307,7 +307,7 @@ import { traceWidth, solderPaste, resistorDecode, ohmsLaw } from 'formulab/elect
 | `viaCurrent()` | Via current capacity |
 | `getPasteTypes()` | Available solder paste types |
 
-### Construction (16 functions)
+### Construction
 
 ```typescript
 import { concreteMix, rebarWeight, slope, stair, momentOfInertia } from 'formulab/construction';
@@ -332,7 +332,7 @@ import { concreteMix, rebarWeight, slope, stair, momentOfInertia } from 'formula
 | `getRebarUnitWeight()` | Rebar unit weight lookup (D4-D8, D10-D32, D35-D57) |
 | `getRebarSizes()` | Every rebar size the table knows, smallest first |
 
-### Automotive (9 functions)
+### Automotive
 
 ```typescript
 import { batteryRuntime, evCharging, torque, brakingDistance, chargingLoss } from 'formulab/automotive';
@@ -350,7 +350,7 @@ import { batteryRuntime, evCharging, torque, brakingDistance, chargingLoss } fro
 | `power()` | Power conversion (HP, kW) |
 | `chargingLoss()` | EV charging loss/efficiency |
 
-### Logistics & Inventory (20 functions)
+### Logistics & Inventory
 
 ```typescript
 import { cbm, eoq, safetyStock, kanban, inventoryTurnover, abcAnalysis } from 'formulab/logistics';
@@ -381,7 +381,7 @@ import { cbm, eoq, safetyStock, kanban, inventoryTurnover, abcAnalysis } from 'f
 | `shipping()` | Shipping cost estimation |
 | `tsp()` | TSP heuristic (NN + 2-Opt; exact for n ≤ 10) |
 
-### Energy & Utilities (15 functions)
+### Energy & Utilities
 
 ```typescript
 import { powerCost, motorEfficiency, carbonFootprint, solarOutput, boilerEfficiency, heatPump, cusum } from 'formulab/energy';
@@ -405,7 +405,7 @@ import { powerCost, motorEfficiency, carbonFootprint, solarOutput, boilerEfficie
 | `vfdSavings()` | VFD energy savings |
 | `windOutput()` | Wind turbine output with Rayleigh CF |
 
-### Safety & Ergonomics (14 functions)
+### Safety & Ergonomics
 
 ```typescript
 import { nioshLifting, noiseExposure, wbgtCalculate, ventilationRate, thermalComfort, arcFlash, lel } from 'formulab/safety';
@@ -428,7 +428,7 @@ import { nioshLifting, noiseExposure, wbgtCalculate, ventilationRate, thermalCom
 | `ventilationRate()` | Required ventilation ACH/CFM (ASHRAE/OSHA) |
 | `wbgtCalculate()` | WBGT heat stress index |
 
-### Food & HACCP (7 functions)
+### Food & HACCP
 
 ```typescript
 import { calorie, nutrition, haccp, waterActivity, stabilityStudy } from 'formulab/food';
@@ -444,7 +444,7 @@ import { calorie, nutrition, haccp, waterActivity, stabilityStudy } from 'formul
 | `stabilityStudy()` | Accelerated stability (Arrhenius, ICH Q1A) |
 | `getHaccpCategories()` | HACCP hazard category list |
 
-### Utility (18 functions)
+### Utility
 
 ```typescript
 import { solveAssignment, calculateUnit, statistics, regression, npv } from 'formulab/utility';
@@ -471,7 +471,7 @@ import { solveAssignment, calculateUnit, statistics, regression, npv } from 'for
 | `weightedScore()` | Weighted scoring model |
 | `getUnitsForCategory()` | Unit definitions for a conversion category |
 
-### Battery (11 functions)
+### Battery
 
 ```typescript
 import { energyDensity, cRate, stateOfHealth, cycleLife } from 'formulab/battery';
@@ -490,7 +490,7 @@ import { energyDensity, cRate, stateOfHealth, cycleLife } from 'formulab/battery
 | `bmsBalancing()` | BMS cell balancing time estimation |
 | `chargingProfile()` | CC-CV charging profile timing (exponential CV taper) and the current curve |
 
-### Environmental (10 functions)
+### Environmental
 
 ```typescript
 import { scope1Emissions, scope2Emissions, gwpCalculator, esgSummary } from 'formulab/environmental';
@@ -510,7 +510,7 @@ import { scope1Emissions, scope2Emissions, gwpCalculator, esgSummary } from 'for
 | `emissionsIntensity()` | Emissions intensity per unit/revenue/employee |
 | `esgSummary()` | ESG reduction tracking and projections |
 
-### Machining & CNC (12 functions)
+### Machining & CNC
 
 ```typescript
 import { truePosition, boltCircle, toolDeflection, threadOverWires } from 'formulab/machining';
@@ -531,7 +531,7 @@ import { truePosition, boltCircle, toolDeflection, threadOverWires } from 'formu
 | `triangleSolver()` | Triangle solver (SSS/SAS/ASA/SSA) |
 | `cycleTimeEstimator()` | CNC cycle time estimation |
 
-### Industrial Engineering (5 functions)
+### Industrial Engineering
 
 ```typescript
 import { standardTime, timeStudy, workSampling, learningCurve } from 'formulab/ie';
