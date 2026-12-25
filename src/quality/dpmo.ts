@@ -70,11 +70,11 @@ export function dpmo(input: DpmoInput): DpmoResult {
   const yieldPercent = (1 - dpmoValue / 1000000) * 100;
 
   // Calculate sigma level
-  const sigmaLevel = dpmoToSigma(dpmoValue);
+  const sigmaLevelShifted = dpmoToSigma(dpmoValue);
 
   return {
     dpmo: roundTo(dpmoValue, 2),
-    sigmaLevel: roundTo(sigmaLevel, 2),
+    sigmaLevelShifted: roundTo(sigmaLevelShifted, 2),
     yield: roundTo(yieldPercent, 4),
     dpu: roundTo(dpu, 4),
     defectRate: roundTo(defectRate, 4),

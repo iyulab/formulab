@@ -1,4 +1,4 @@
-import { roundTo, requireFinite } from '../utils.js';
+import { roundTo, requireFinite, roundToScale } from '../utils.js';
 import type { WeibullInput, WeibullMethod, WeibullResult } from './types.js';
 import { inputRangeError } from '../errors.js';
 
@@ -158,12 +158,12 @@ export function weibull(input: WeibullInput): WeibullResult {
 
   return {
     beta: roundTo(beta, 4),
-    eta: roundTo(eta, 2),
-    mttf: roundTo(mttf, 2),
+    eta: roundToScale(eta, eta, 2),
+    mttf: roundToScale(mttf, mttf, 2),
     r2: roundTo(r2, 4),
     reliability: reliability != null ? roundTo(reliability, 4) : null,
-    b10Life: roundTo(b10Life, 2),
-    b50Life: roundTo(b50Life, 2),
+    b10Life: roundToScale(b10Life, b10Life, 2),
+    b50Life: roundToScale(b50Life, b50Life, 2),
     failureMode,
     method,
     failureCount: failureTimes.length,

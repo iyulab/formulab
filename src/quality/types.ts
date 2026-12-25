@@ -68,7 +68,7 @@ export interface CpkResult {
   cpu: number | null;    // upper process capability
   cpl: number | null;    // lower process capability
   withinSpecPercent: number; // estimated % of output within the specification under a normal model (short-term σ)
-  sigmaLevel: number | null; // sigma level (3 × cpk)
+  sigmaLevel: number | null; // sigma level (3 × cpk), without the 1.5σ shift of dpmo().sigmaLevelShifted
 }
 
 /**
@@ -177,7 +177,8 @@ export interface DpmoInput {
 
 export interface DpmoResult {
   dpmo: number;         // defects per million opportunities
-  sigmaLevel: number;   // process sigma level
+  /** Normal quantile of the yield plus the conventional 1.5σ shift. Not comparable with `cpk().sigmaLevel`, which is 3 × Cpk without a shift. */
+  sigmaLevelShifted: number;
   yield: number;        // yield percentage (0-100)
   dpu: number;          // defects per unit
   defectRate: number;   // defect rate percentage
@@ -274,7 +275,7 @@ export interface PpkResult {
   ppu: number | null;       // upper process performance (Ppu)
   ppl: number | null;       // lower process performance (Ppl)
   withinSpecPercent: number; // percentage within spec
-  sigmaLevel: number | null; // sigma level (= 3 × Ppk)
+  sigmaLevel: number | null; // sigma level (= 3 × Ppk), without the 1.5σ shift of dpmo().sigmaLevelShifted
 }
 
 /**
@@ -347,7 +348,8 @@ export interface ControlChartResult {
   grandMean: number;
   sigmaEstimate: number;
   outOfControlPoints: number[];
-  processCapable: boolean;
+  /** No point lies outside its limits. Says nothing about the specification - see `cpk()` for capability. */
+  inControl: boolean;
 }
 
 /**
@@ -373,7 +375,8 @@ export interface MovingAverageRangeChartResult {
   grandAverage: number;     // mean of the moving averages (center line of the MA chart)
   sigmaEstimate: number;
   outOfControlPoints: number[];
-  processCapable: boolean;
+  /** No point lies outside its limits. Says nothing about the specification - see `cpk()` for capability. */
+  inControl: boolean;
 }
 
 /**

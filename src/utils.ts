@@ -22,6 +22,42 @@ export function roundTo(value: number, decimals: number = 2): number {
 }
 
 /**
+ * Round a value whose unit the caller chooses (a length in mm or in m) for output.
+ *
+ * A fixed number of decimals is only right for one unit: four decimals keep 0.0183 mm and turn the same
+ * 0.0000183 m into 0. This keeps at least `decimals` places and, when the data are finer than that, as many
+ * as five significant digits of `scale` need. For output only - compare unrounded values.
+ *
+ * @param value - The number to round
+ * @param scale - The size that must stay visible in the same unit, usually the spread of the data
+ * @param decimals - Fewest decimal places (default: 4)
+ * @returns Rounded number
+ */
+export function roundToScale(value: number, scale: number, decimals: number = 4): number {
+  const size = Math.abs(scale);
+  if (!Number.isFinite(value) || !Number.isFinite(size) || size === 0) return roundTo(value, decimals);
+  const places = 4 - Math.floor(Math.log10(size));
+  return places <= decimals ? roundTo(value, decimals) : Number(value.toFixed(Math.min(places, 100)));
+}
+
+/**
+ * Whether a value lies outside limits, ignoring floating-point noise.
+ *
+ * The allowance is relative to the numbers compared, so the answer is the same in every unit. Without it,
+ * identical readings fall outside their own zero-width limits by the last bit of their mean.
+ *
+ * @param value - The value to judge
+ * @param lower - Lower limit, or null for none
+ * @param upper - Upper limit, or null for none
+ * @param magnitude - Size of the data the value was computed from, when larger (a range of readings near 1000)
+ * @returns true when the value is below `lower` or above `upper`
+ */
+export function isOutside(value: number, lower: number | null, upper: number | null, magnitude: number = 0): boolean {
+  const noise = 1e-12 * Math.max(Math.abs(magnitude), Math.abs(value), Math.abs(lower ?? 0), Math.abs(upper ?? 0));
+  return (lower !== null && value < lower - noise) || (upper !== null && value > upper + noise);
+}
+
+/**
  * Refuse any non-finite number anywhere in a function's input — the library-wide input contract.
  *
  * A guard written `x <= 0` lets NaN through (every comparison with NaN is false), and the formula then

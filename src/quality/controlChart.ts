@@ -1,4 +1,4 @@
-import { roundTo, requireFinite } from '../utils.js';
+import { isOutside, requireFinite, roundToScale } from '../utils.js';
 import type { ControlChartInput, ControlChartResult, ControlLimit, SubgroupStat } from './types.js';
 import { inputRangeError } from '../errors.js';
 
@@ -102,6 +102,16 @@ const IMR_CONSTANTS = {
   E2: 2.66,
 } as const;
 
+/** Control limits as reported. Points are judged against the unrounded limits, so that a chart gives the same
+ *  answer in mm and in m; `scale` is the average spread, which must stay visible in the output. */
+export function reportedLimits(limits: ControlLimit, scale: number): ControlLimit {
+  return {
+    centerLine: roundToScale(limits.centerLine, scale),
+    ucl: roundToScale(limits.ucl, scale),
+    lcl: roundToScale(limits.lcl, scale),
+  };
+}
+
 /**
  * SPC Control Chart Calculator (X-bar/R, X-bar/S, and I-MR)
  *
@@ -186,19 +196,20 @@ function calcXbarR(subgroups: number[][], n: number): ControlChartResult {
 
   // Sigma estimate: σ̂ = R̄ / d₂
   const sigmaEstimate = rBar / constants.d2;
+  const scale = rBar || grandMean;
 
   // X-bar control limits
   const xBarLimits: ControlLimit = {
-    centerLine: roundTo(grandMean, 4),
-    ucl: roundTo(grandMean + constants.A2 * rBar, 4),
-    lcl: roundTo(grandMean - constants.A2 * rBar, 4),
+    centerLine: grandMean,
+    ucl: grandMean + constants.A2 * rBar,
+    lcl: grandMean - constants.A2 * rBar,
   };
 
   // R chart control limits
   const rLimits: ControlLimit = {
-    centerLine: roundTo(rBar, 4),
-    ucl: roundTo(constants.D4 * rBar, 4),
-    lcl: roundTo(Math.max(0, constants.D3 * rBar), 4),
+    centerLine: rBar,
+    ucl: constants.D4 * rBar,
+    lcl: Math.max(0, constants.D3 * rBar),
   };
 
   // Subgroup stats and out-of-control detection
@@ -206,13 +217,12 @@ function calcXbarR(subgroups: number[][], n: number): ControlChartResult {
   const subgroupStats: SubgroupStat[] = subgroups.map((_sg, i) => {
     const sgMean = subgroupMeans[i];
     const sgRange = subgroupRanges[i];
-    const ooc = sgMean < xBarLimits.lcl || sgMean > xBarLimits.ucl
-      || sgRange > rLimits.ucl || (rLimits.lcl > 0 && sgRange < rLimits.lcl);
+    const ooc = isOutside(sgMean, xBarLimits.lcl, xBarLimits.ucl) || isOutside(sgRange, rLimits.lcl, rLimits.ucl, grandMean);
     if (ooc) outOfControlPoints.push(i);
     return {
       index: i,
-      mean: roundTo(sgMean, 4),
-      range: roundTo(sgRange, 4),
+      mean: roundToScale(sgMean, scale),
+      range: roundToScale(sgRange, scale),
       outOfControl: ooc,
     };
   });
@@ -220,13 +230,13 @@ function calcXbarR(subgroups: number[][], n: number): ControlChartResult {
   return {
     chartType: 'xbarR',
     subgroupSize: n,
-    xBarLimits,
-    rOrSLimits: rLimits,
+    xBarLimits: reportedLimits(xBarLimits, scale),
+    rOrSLimits: reportedLimits(rLimits, scale),
     subgroupStats,
-    grandMean: roundTo(grandMean, 4),
-    sigmaEstimate: roundTo(sigmaEstimate, 4),
+    grandMean: roundToScale(grandMean, scale),
+    sigmaEstimate: roundToScale(sigmaEstimate, scale),
     outOfControlPoints,
-    processCapable: outOfControlPoints.length === 0,
+    inControl: outOfControlPoints.length === 0,
   };
 }
 
@@ -243,19 +253,20 @@ function calcXbarS(subgroups: number[][], n: number): ControlChartResult {
 
   // Sigma estimate: σ̂ = S̄ / c₄
   const sigmaEstimate = sBar / constants.c4;
+  const scale = sBar || grandMean;
 
   // X-bar control limits
   const xBarLimits: ControlLimit = {
-    centerLine: roundTo(grandMean, 4),
-    ucl: roundTo(grandMean + constants.A3 * sBar, 4),
-    lcl: roundTo(grandMean - constants.A3 * sBar, 4),
+    centerLine: grandMean,
+    ucl: grandMean + constants.A3 * sBar,
+    lcl: grandMean - constants.A3 * sBar,
   };
 
   // S chart control limits
   const sLimits: ControlLimit = {
-    centerLine: roundTo(sBar, 4),
-    ucl: roundTo(constants.B4 * sBar, 4),
-    lcl: roundTo(Math.max(0, constants.B3 * sBar), 4),
+    centerLine: sBar,
+    ucl: constants.B4 * sBar,
+    lcl: Math.max(0, constants.B3 * sBar),
   };
 
   // Subgroup stats and out-of-control detection
@@ -263,13 +274,12 @@ function calcXbarS(subgroups: number[][], n: number): ControlChartResult {
   const subgroupStats: SubgroupStat[] = subgroups.map((_sg, i) => {
     const sgMean = subgroupMeans[i];
     const sgStdDev = subgroupStdDevs[i];
-    const ooc = sgMean < xBarLimits.lcl || sgMean > xBarLimits.ucl
-      || sgStdDev > sLimits.ucl || (sLimits.lcl > 0 && sgStdDev < sLimits.lcl);
+    const ooc = isOutside(sgMean, xBarLimits.lcl, xBarLimits.ucl) || isOutside(sgStdDev, sLimits.lcl, sLimits.ucl, grandMean);
     if (ooc) outOfControlPoints.push(i);
     return {
       index: i,
-      mean: roundTo(sgMean, 4),
-      stdDev: roundTo(sgStdDev, 4),
+      mean: roundToScale(sgMean, scale),
+      stdDev: roundToScale(sgStdDev, scale),
       outOfControl: ooc,
     };
   });
@@ -277,13 +287,13 @@ function calcXbarS(subgroups: number[][], n: number): ControlChartResult {
   return {
     chartType: 'xbarS',
     subgroupSize: n,
-    xBarLimits,
-    rOrSLimits: sLimits,
+    xBarLimits: reportedLimits(xBarLimits, scale),
+    rOrSLimits: reportedLimits(sLimits, scale),
     subgroupStats,
-    grandMean: roundTo(grandMean, 4),
-    sigmaEstimate: roundTo(sigmaEstimate, 4),
+    grandMean: roundToScale(grandMean, scale),
+    sigmaEstimate: roundToScale(sigmaEstimate, scale),
     outOfControlPoints,
-    processCapable: outOfControlPoints.length === 0,
+    inControl: outOfControlPoints.length === 0,
   };
 }
 
@@ -309,32 +319,33 @@ function calcImr(subgroups: number[][]): ControlChartResult {
 
   // Sigma estimate: σ̂ = MR̄ / d₂
   const sigmaEstimate = mrBar / IMR_CONSTANTS.d2;
+  const scale = mrBar || grandMean;
 
   // Individuals chart limits: X̄ ± E₂·MR̄
   const iLimits: ControlLimit = {
-    centerLine: roundTo(grandMean, 4),
-    ucl: roundTo(grandMean + IMR_CONSTANTS.E2 * mrBar, 4),
-    lcl: roundTo(grandMean - IMR_CONSTANTS.E2 * mrBar, 4),
+    centerLine: grandMean,
+    ucl: grandMean + IMR_CONSTANTS.E2 * mrBar,
+    lcl: grandMean - IMR_CONSTANTS.E2 * mrBar,
   };
 
   // MR chart limits: D₄·MR̄ / D₃·MR̄ (LCL = 0)
   const mrLimits: ControlLimit = {
-    centerLine: roundTo(mrBar, 4),
-    ucl: roundTo(IMR_CONSTANTS.D4 * mrBar, 4),
-    lcl: roundTo(Math.max(0, IMR_CONSTANTS.D3 * mrBar), 4),
+    centerLine: mrBar,
+    ucl: IMR_CONSTANTS.D4 * mrBar,
+    lcl: Math.max(0, IMR_CONSTANTS.D3 * mrBar),
   };
 
   const outOfControlPoints: number[] = [];
   const subgroupStats: SubgroupStat[] = individuals.map((x, i) => {
     const mr = i === 0 ? undefined : movingRanges[i - 1];
-    const oocI = x < iLimits.lcl || x > iLimits.ucl;
-    const oocMr = mr !== undefined && mr > mrLimits.ucl;
+    const oocI = isOutside(x, iLimits.lcl, iLimits.ucl);
+    const oocMr = mr !== undefined && isOutside(mr, null, mrLimits.ucl, grandMean);
     const ooc = oocI || oocMr;
     if (ooc) outOfControlPoints.push(i);
     return {
       index: i,
-      mean: roundTo(x, 4),
-      range: mr !== undefined ? roundTo(mr, 4) : undefined,
+      mean: roundToScale(x, scale),
+      range: mr !== undefined ? roundToScale(mr, scale) : undefined,
       outOfControl: ooc,
     };
   });
@@ -342,12 +353,12 @@ function calcImr(subgroups: number[][]): ControlChartResult {
   return {
     chartType: 'imr',
     subgroupSize: 1,
-    xBarLimits: iLimits,
-    rOrSLimits: mrLimits,
+    xBarLimits: reportedLimits(iLimits, scale),
+    rOrSLimits: reportedLimits(mrLimits, scale),
     subgroupStats,
-    grandMean: roundTo(grandMean, 4),
-    sigmaEstimate: roundTo(sigmaEstimate, 4),
+    grandMean: roundToScale(grandMean, scale),
+    sigmaEstimate: roundToScale(sigmaEstimate, scale),
     outOfControlPoints,
-    processCapable: outOfControlPoints.length === 0,
+    inControl: outOfControlPoints.length === 0,
   };
 }

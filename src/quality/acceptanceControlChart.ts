@@ -1,4 +1,4 @@
-import { roundTo, requireFinite } from '../utils.js';
+import { roundToScale, requireFinite } from '../utils.js';
 import { normalInvCDF } from '../math.js';
 import type {
   AcceptanceControlChartInput,
@@ -28,7 +28,7 @@ function computeSide(
   const sampleSize = Math.ceil(((sigma * (zAlpha + zBeta)) / Math.abs(rpl - apl)) ** 2);
 
   return {
-    limit: { apl: roundTo(apl, 4), rpl: roundTo(rpl, 4), acl: roundTo(acl, 4) },
+    limit: { apl: roundToScale(apl, sigma), rpl: roundToScale(rpl, sigma), acl: roundToScale(acl, sigma) },
     sampleSize,
   };
 }

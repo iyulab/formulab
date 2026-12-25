@@ -1,5 +1,5 @@
-import { roundTo, requireFinite } from '../utils.js';
-import { XBAR_R_CONSTANTS } from './controlChart.js';
+import { isOutside, requireFinite, roundToScale } from '../utils.js';
+import { XBAR_R_CONSTANTS, reportedLimits } from './controlChart.js';
 import type {
   ControlLimit,
   MovingAverageRangeChartInput,
@@ -75,17 +75,18 @@ export function movingAverageRangeChart(
   const maBar = mean(movingAverages);
   const mrBar = mean(movingRanges);
   const sigmaEstimate = mrBar / constants.d2;
+  const scale = mrBar || maBar;
 
   const maLimits: ControlLimit = {
-    centerLine: roundTo(maBar, 4),
-    ucl: roundTo(maBar + constants.A2 * mrBar, 4),
-    lcl: roundTo(maBar - constants.A2 * mrBar, 4),
+    centerLine: maBar,
+    ucl: maBar + constants.A2 * mrBar,
+    lcl: maBar - constants.A2 * mrBar,
   };
 
   const mrLimits: ControlLimit = {
-    centerLine: roundTo(mrBar, 4),
-    ucl: roundTo(constants.D4 * mrBar, 4),
-    lcl: roundTo(Math.max(0, constants.D3 * mrBar), 4),
+    centerLine: mrBar,
+    ucl: constants.D4 * mrBar,
+    lcl: Math.max(0, constants.D3 * mrBar),
   };
 
   const outOfControlPoints: number[] = [];
@@ -96,25 +97,24 @@ export function movingAverageRangeChart(
     const j = i - (k - 1);
     const ma = movingAverages[j];
     const mr = movingRanges[j];
-    const ooc = ma < maLimits.lcl || ma > maLimits.ucl
-      || mr > mrLimits.ucl || (mrLimits.lcl > 0 && mr < mrLimits.lcl);
+    const ooc = isOutside(ma, maLimits.lcl, maLimits.ucl) || isOutside(mr, mrLimits.lcl, mrLimits.ucl, maBar);
     if (ooc) outOfControlPoints.push(i);
     return {
       index: i,
-      movingAverage: roundTo(ma, 4),
-      movingRange: roundTo(mr, 4),
+      movingAverage: roundToScale(ma, scale),
+      movingRange: roundToScale(mr, scale),
       outOfControl: ooc,
     };
   });
 
   return {
     windowSize: k,
-    maLimits,
-    mrLimits,
+    maLimits: reportedLimits(maLimits, scale),
+    mrLimits: reportedLimits(mrLimits, scale),
     windowStats,
-    grandAverage: roundTo(maBar, 4),
-    sigmaEstimate: roundTo(sigmaEstimate, 4),
+    grandAverage: roundToScale(maBar, scale),
+    sigmaEstimate: roundToScale(sigmaEstimate, scale),
     outOfControlPoints,
-    processCapable: outOfControlPoints.length === 0,
+    inControl: outOfControlPoints.length === 0,
   };
 }

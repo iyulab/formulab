@@ -96,7 +96,7 @@ describe('movingAverageRangeChart', () => {
     it('reports a stable, in-control process (all points within limits, matching the standard\'s Figure 1)', () => {
       const result = movingAverageRangeChart({ values: diameters, windowSize: 3 });
       expect(result.outOfControlPoints).toHaveLength(0);
-      expect(result.processCapable).toBe(true);
+      expect(result.inControl).toBe(true);
     });
 
     it('uses the X-bar/R Annex A factors for n=3 (A2=1.023, D3=0, D4=2.575)', () => {
@@ -112,7 +112,7 @@ describe('movingAverageRangeChart', () => {
       const values = [10, 10.1, 9.9, 10, 10.1, 9.9, 10, 10.1, 9.9, 10, 50, 50, 50];
       const result = movingAverageRangeChart({ values, windowSize: 3 });
       expect(result.outOfControlPoints.length).toBeGreaterThan(0);
-      expect(result.processCapable).toBe(false);
+      expect(result.inControl).toBe(false);
     });
   });
 });

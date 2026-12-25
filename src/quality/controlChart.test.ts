@@ -66,7 +66,7 @@ describe('controlChart', () => {
       });
 
       expect(result.outOfControlPoints.length).toBeGreaterThan(0);
-      expect(result.processCapable).toBe(false);
+      expect(result.inControl).toBe(false);
     });
   });
 
@@ -186,7 +186,7 @@ describe('controlChart', () => {
       // [10,10,10,10,30]: MR=[0,0,0,20] MR̄=5 X̄=14 ; I UCL=14+2.66*5=27.3 ; 30>27.3
       const r = controlChart({ chartType: 'imr', subgroups: [[10], [10], [10], [10], [30]] });
       expect(r.outOfControlPoints).toContain(4);
-      expect(r.processCapable).toBe(false);
+      expect(r.inControl).toBe(false);
     });
 
     it('throws when fewer than 2 individuals', () => {
@@ -249,7 +249,7 @@ describe('controlChart', () => {
       ];
       const result = controlChart({ chartType: 'xbarR', subgroups: stableData });
 
-      expect(result.processCapable).toBe(true);
+      expect(result.inControl).toBe(true);
       expect(result.outOfControlPoints).toHaveLength(0);
       // Grand mean ≈ 50.0
       expect(result.grandMean).toBeCloseTo(50.0, 1);

@@ -31,7 +31,7 @@ describe('dpmo', () => {
       // DPMO ≈ 3.4
       expect(result.dpmo).toBeCloseTo(3.4, 1);
       // Sigma level should be close to 6
-      expect(result.sigmaLevel).toBeGreaterThan(5.5);
+      expect(result.sigmaLevelShifted).toBeGreaterThan(5.5);
     });
   });
 
@@ -45,7 +45,7 @@ describe('dpmo', () => {
 
       expect(result.dpmo).toBe(66800);
       // 3-sigma with 1.5 shift
-      expect(result.sigmaLevel).toBeCloseTo(3, 0.5);
+      expect(result.sigmaLevelShifted).toBeCloseTo(3, 0.5);
     });
 
     it('should calculate 4-sigma level (~6,210 DPMO)', () => {
@@ -56,7 +56,7 @@ describe('dpmo', () => {
       });
 
       expect(result.dpmo).toBe(6210);
-      expect(result.sigmaLevel).toBeCloseTo(4, 0.5);
+      expect(result.sigmaLevelShifted).toBeCloseTo(4, 0.5);
     });
 
     it('should calculate 5-sigma level (~233 DPMO)', () => {
@@ -67,7 +67,7 @@ describe('dpmo', () => {
       });
 
       expect(result.dpmo).toBe(233);
-      expect(result.sigmaLevel).toBeCloseTo(5, 0.5);
+      expect(result.sigmaLevelShifted).toBeCloseTo(5, 0.5);
     });
   });
 
@@ -80,7 +80,7 @@ describe('dpmo', () => {
       });
 
       expect(result.dpmo).toBe(0);
-      expect(result.sigmaLevel).toBe(6); // Max sigma level
+      expect(result.sigmaLevelShifted).toBe(6); // Max sigma level
       expect(result.yield).toBe(100);
       expect(result.dpu).toBe(0);
       expect(result.defectRate).toBe(0);
@@ -95,7 +95,7 @@ describe('dpmo', () => {
 
       // DPMO = 1,000,000 (100% defect rate)
       expect(result.dpmo).toBe(1000000);
-      expect(result.sigmaLevel).toBe(0);
+      expect(result.sigmaLevelShifted).toBe(0);
       expect(result.yield).toBe(0);
     });
   });

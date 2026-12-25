@@ -34,7 +34,7 @@ describe('quality: physical input domains', () => {
     const r = dpmo({ defects: 0, units: 100, opportunities: 5 });
     expect(r.dpmo).toBe(0);
     expect(r.yield).toBe(100);
-    expect(r.sigmaLevel).toBe(6);
+    expect(r.sigmaLevelShifted).toBe(6);
   });
 
   it('lineBalancing refuses a non-positive task time', () => {

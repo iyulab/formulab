@@ -1,4 +1,4 @@
-import { roundTo, requireFinite } from '../utils.js';
+import { requireFinite, roundToScale } from '../utils.js';
 import { capabilityIndices } from './capability.js';
 import type { CmkInput, CmkResult } from './types.js';
 import { inputRangeError } from '../errors.js';
@@ -38,8 +38,8 @@ export function cmk(input: CmkInput): CmkResult {
   const c = capabilityIndices(usl, lsl, mean, stdDev);
 
   return {
-    mean: roundTo(mean, 4),
-    stdDev: roundTo(stdDev, 4),
+    mean: roundToScale(mean, stdDev || mean),
+    stdDev: roundToScale(stdDev, stdDev),
     cm: c.spread,
     cmk: c.index,
     isCapable: c.index === null ? null : c.index >= 1.67,

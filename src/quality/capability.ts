@@ -11,7 +11,7 @@ export interface CapabilityIndices {
   upper: number | null;   // (USL − mean) / 3σ — null without an upper limit
   lower: number | null;   // (mean − LSL) / 3σ — null without a lower limit
   index: number | null;   // min of the indices that exist
-  sigmaLevel: number | null; // 3 × index
+  sigmaLevel: number | null; // 3 × index, without the 1.5σ shift that dpmo() adds
   withinSpecPercent: number;
 }
 

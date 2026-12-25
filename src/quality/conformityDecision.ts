@@ -1,5 +1,5 @@
 import type { ConformityDecisionInput, ConformityDecisionResult, ConformityStatement } from './types.js';
-import { requireFinite, roundTo } from '../utils.js';
+import { requireFinite, isOutside, roundTo, roundToScale } from '../utils.js';
 import { normalCDF } from '../math.js';
 import { inputRangeError } from '../errors.js';
 
@@ -81,17 +81,17 @@ export function conformityDecision(input: ConformityDecisionInput): ConformityDe
   const w = guardBandFactor * expandedUncertainty;
   const u = expandedUncertainty / coverageFactor;
 
-  // The limits are compared as reported (rounded to 9 places): `10 - 0.3` and `9.7` are the same limit to a person.
-  const acceptanceLower = lowerLimit === undefined ? null : roundTo(lowerLimit + w, 9);
-  const acceptanceUpper = upperLimit === undefined ? null : roundTo(upperLimit - w, 9);
-  const rejectionLower = lowerLimit === undefined ? null : roundTo(lowerLimit - w, 9);
-  const rejectionUpper = upperLimit === undefined ? null : roundTo(upperLimit + w, 9);
+  // Compared unrounded, ignoring floating-point noise: `10 - 0.3` and `9.7` are the same limit to a person.
+  const acceptanceLower = lowerLimit === undefined ? null : lowerLimit + w;
+  const acceptanceUpper = upperLimit === undefined ? null : upperLimit - w;
+  const rejectionLower = lowerLimit === undefined ? null : lowerLimit - w;
+  const rejectionUpper = upperLimit === undefined ? null : upperLimit + w;
 
   const within = (lo: number | null, hi: number | null): boolean =>
-    (lo === null || measured >= lo) && (hi === null || measured <= hi);
+    !isOutside(measured, lo, hi);
 
   const withinTolerance = within(lowerLimit ?? null, upperLimit ?? null);
-  const acceptanceIntervalEmpty = acceptanceLower !== null && acceptanceUpper !== null && acceptanceLower > acceptanceUpper;
+  const acceptanceIntervalEmpty = acceptanceLower !== null && isOutside(acceptanceLower, null, acceptanceUpper);
 
   let decision: ConformityStatement;
   if (within(acceptanceLower, acceptanceUpper)) decision = 'pass';
@@ -109,17 +109,21 @@ export function conformityDecision(input: ConformityDecisionInput): ConformityDe
     conformanceProbability = Math.min(1, Math.max(0, below - under));
   }
 
+  const scale = expandedUncertainty || measured;
+  const report = (v: number): number => roundToScale(v, scale, 9);
+  const reportLimit = (v: number | null): number | null => (v === null ? null : report(v));
+
   return {
     decision,
     binaryDecision: decision === 'pass' ? 'pass' : 'fail',
     withinTolerance,
-    guardBand: roundTo(w, 9),
-    acceptanceLower,
-    acceptanceUpper,
-    rejectionLower,
-    rejectionUpper,
+    guardBand: report(w),
+    acceptanceLower: reportLimit(acceptanceLower),
+    acceptanceUpper: reportLimit(acceptanceUpper),
+    rejectionLower: reportLimit(rejectionLower),
+    rejectionUpper: reportLimit(rejectionUpper),
     acceptanceIntervalEmpty,
-    standardUncertainty: roundTo(u, 9),
+    standardUncertainty: report(u),
     conformanceProbability: roundTo(conformanceProbability, 6),
   };
 }

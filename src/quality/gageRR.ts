@@ -1,4 +1,4 @@
-import { roundTo, requireFinite } from '../utils.js';
+import { roundTo, roundToScale, requireFinite } from '../utils.js';
 import { fCDF } from '../math.js';
 import type { GageRRInput, GageRRResult } from './types.js';
 import { inputRangeError } from '../errors.js';
@@ -166,11 +166,11 @@ function gageRRAverageRange(input: GageRRInput): GageRRResult {
   const { percentGRR, percentTolerance, ndc, status } = classify(grr, pv, tv, tolerance);
 
   return {
-    ev: roundTo(ev, 4),
-    av: roundTo(av, 4),
-    grr: roundTo(grr, 4),
-    pv: roundTo(pv, 4),
-    tv: roundTo(tv, 4),
+    ev: roundToScale(ev, tv),
+    av: roundToScale(av, tv),
+    grr: roundToScale(grr, tv),
+    pv: roundToScale(pv, tv),
+    tv: roundToScale(tv, tv),
     percentGRR,
     percentTolerance,
     ...componentsOfVariation(ev, av, grr, pv, tv),
@@ -324,11 +324,11 @@ function gageRRAnova(input: GageRRInput): GageRRResult {
   const { percentGRR, percentTolerance, ndc, status } = classify(grr, pv, tv, tolerance);
 
   return {
-    ev: roundTo(ev, 4),
-    av: roundTo(av, 4),
-    grr: roundTo(grr, 4),
-    pv: roundTo(pv, 4),
-    tv: roundTo(tv, 4),
+    ev: roundToScale(ev, tv),
+    av: roundToScale(av, tv),
+    grr: roundToScale(grr, tv),
+    pv: roundToScale(pv, tv),
+    tv: roundToScale(tv, tv),
     percentGRR,
     percentTolerance,
     ...componentsOfVariation(ev, av, grr, pv, tv),
@@ -336,7 +336,7 @@ function gageRRAnova(input: GageRRInput): GageRRResult {
     status,
     method: 'anova',
     interaction: {
-      variance: roundTo(interactionVariance, 6),
+      variance: roundToScale(interactionVariance, interactionVariance, 6),
       fStatistic: roundTo(fStatistic, 3),
       pValue: roundTo(pValue, 4),
       pooled,
