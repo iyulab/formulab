@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- `cpk()` states that ISO 22514-2:2026 replaced the 2017 edition it cites.
+
 ## [0.87.0] - 2026-12-26
 
 ### Changed

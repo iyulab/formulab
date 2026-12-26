@@ -17,6 +17,7 @@ import { requireFinite } from '../utils.js';
  *
  * @reference Montgomery, D. C. "Introduction to Statistical Quality Control", 7th Ed. Wiley.
  * @reference ISO 22514-2:2017. Statistical methods in process management — Capability and performance.
+ *   ISO 22514-2:2026 replaced it in February 2026 and has not been compared with it.
  * @reference AIAG & VDA, SPC manual — one-sided tolerance limits: a one-sided tolerance has one limit, so only
  *   the index of that limit is calculated.
  *
